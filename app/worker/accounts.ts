@@ -143,6 +143,7 @@ export class Accounts extends DurableObject<Env> {
       );
       return {
         session: await this.startSession(id, 1),
+        userId: id,
         workspace: this.insertWorkspace(id, "Demo", "guest"),
       };
     });

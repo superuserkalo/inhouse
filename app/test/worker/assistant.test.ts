@@ -11,7 +11,10 @@ describe("assistant", () => {
     const { reply } = await play(b.owner, b.live, b.id, [
       { tool: "save_tables", args: { tables: [JOBS] } },
       { tool: "write_screen", args: { id: "jobs", name: "Jobs", icon: "wrench", source: SCREEN } },
-      { tool: "write_screen", args: { id: "broken", name: "Broken", source: "export default () => <p>" } },
+      {
+        tool: "write_screen",
+        args: { id: "broken", name: "Broken", icon: "x", source: "export default () => <p>" },
+      },
       { text: "Here is your app." },
     ]);
     expect(reply?.status).toBe("done");

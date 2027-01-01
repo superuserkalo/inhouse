@@ -81,6 +81,14 @@ describe("accounts", () => {
     const live = await guest.socket(id);
     const snapshot = await live.until((l) => l.snapshot);
     expect(snapshot.ai.ready).toBe(false);
+    expect(snapshot.live.screens.length).toBeGreaterThan(2);
+    expect(snapshot.threads).toMatchObject([{ createdBy: me.user?.id }]);
+    const { rows } = await guest.data(id, "live", {
+      op: "sql",
+      sql: "SELECT CAST(julianday('now') - julianday(min(created_at)) AS INTEGER) AS oldest FROM repairs",
+    });
+    // Ten to twelve, depending on the time of day.
+    expect(Math.abs((rows[0]?.oldest as number) - 11)).toBeLessThanOrEqual(1);
     await expect(guest.call(id, "model.save", { provider: "cloudflare", model: "x" })).rejects.toThrow(
       "switched off in the demo",
     );

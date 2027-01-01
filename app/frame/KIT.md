@@ -115,6 +115,8 @@ For layout these Tailwind classes exist, and **no others**:
   `text-accent-ink`) `bg-accent-soft` `bg-mark` `bg-danger-soft` `bg-warn-soft` `bg-success-soft`, also `hover:bg-…`
 - `rounded-sm md lg full` `overflow-hidden` `overflow-x-auto` `relative` `absolute` `sticky` `inset-0` `cursor-pointer` `opacity-50` `sr-only`
 
+Give a number at the start of a row a fixed width (`w-10 shrink-0`) so the text after it lines up. Make things clickable with
+`<button>` or `List onClick`, never a plain `<div>`.
 Anything else goes in `style={{ … }}`, with colours as `var(--ink)`, `var(--muted)`, `var(--surface)`, `var(--raised)`, `var(--accent)`, `var(--mark)`.
 Text sizes fit desk and phone by themselves; change only the one thing that should be big. Separate things with space and
 tone. Borders, shadows, gradients and uppercase labels are left out on purpose.

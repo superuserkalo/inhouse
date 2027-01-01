@@ -274,7 +274,12 @@ then UPDATE jobs SET customer_link = (SELECT id FROM customers WHERE name = jobs
     ),
     write_screen: define(
       "Create a screen in the draft, or replace one completely. It is compiled and tried out right away, and the answer says what it shows or what is wrong.",
-      screenSchema,
+      screenSchema.extend({
+        icon: z
+          .string()
+          .max(40)
+          .describe("A lucide icon that fits this screen, different from the other screens"),
+      }),
       ({ name }) => `Built ${name}`,
       saveScreen,
     ),

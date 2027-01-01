@@ -42,6 +42,7 @@ import { schemas } from "./methods.ts";
 import { Store, type StoredConnection, type StoredModel } from "./store.ts";
 
 const DRAFT_ROWS = 5000;
+const DAY = 86_400_000;
 const ASSISTANT = "assistant";
 const ROUTINE = "routine";
 const today = () => new Date().toISOString().slice(0, 10);
@@ -97,22 +98,35 @@ export class Workspace extends Agent<Env> {
   }
 
   /** Fills a demo workspace with a finished app, its rows and the chat that led to it. */
-  async seed(demo: {
-    blueprint: unknown;
-    rows: Record<string, Record<string, string | number | boolean | null>[]>;
-    thread: { title: string; messages: Pick<Message, "role" | "parts">[] };
-  }): Promise<void> {
+  async seed(
+    demo: {
+      /** The day the demo was made. Its dates move along, so the app always looks like today. */
+      day: string;
+      blueprint: unknown;
+      rows: Record<string, Record<string, string | number | boolean | null>[]>;
+      thread: { title: string; messages: Pick<Message, "role" | "parts">[] };
+    },
+    visitor: string,
+  ): Promise<void> {
     const blueprint = readBlueprint(demo.blueprint);
     await this.data("live").sync(blueprint.tables);
-    for (const [table, rows] of Object.entries(demo.rows))
-      settle(await this.data("live").addMany(table, rows));
+    const days = Math.round((Date.parse(today()) - Date.parse(demo.day)) / DAY);
+    for (const { id, fields } of blueprint.tables) {
+      const dates = fields.filter((f) => f.type === "date" || f.type === "datetime").map((f) => f.id);
+      dates.push("created_at");
+      const rows = (demo.rows[id] ?? []).map((row) => ({
+        ...row,
+        ...Object.fromEntries(dates.map((field) => [field, moveDay(row[field] ?? null, days)])),
+      }));
+      settle(await this.data("live").addMany(id, rows));
+    }
     this.store.live.set(blueprint);
     this.store.draft.set(blueprint);
     this.store.addVersion(
       { id: shortId(), number: 1, note: "First version", by: "You", createdAt: Date.now() },
       blueprint,
     );
-    const thread = this.createThread("demo", ASSISTANT, demo.thread.title);
+    const thread = this.createThread(visitor, ASSISTANT, demo.thread.title);
     for (const [index, part] of demo.thread.messages.entries())
       this.store.putMessage({
         ...part,
@@ -1057,6 +1071,12 @@ export class Workspace extends Agent<Env> {
     const { name, color } = this.store.live.get().app;
     return { name, color, icon: this.store.icon.get() };
   }
+}
+
+/** Moves "2027-01-01" or "2027-01-01T09:30" by whole days and keeps the time. */
+function moveDay(value: string | number | boolean | null, days: number) {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}/.test(value)) return value;
+  return new Date(Date.parse(value.slice(0, 10)) + days * DAY).toISOString().slice(0, 10) + value.slice(10);
 }
 
 const visitor: Actor = { userId: "visitor", name: "Visitor", role: "public" };

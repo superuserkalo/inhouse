@@ -104,7 +104,7 @@ api.post("/demo", async (c) => {
   const { id, slug } = started.workspace;
   const workspace = await workspaceStub(c.env, id);
   await workspace.setup({ id, slug, demo: true }, {});
-  await workspace.seed(demo as Parameters<typeof workspace.seed>[0]);
+  await workspace.seed(demo as Parameters<typeof workspace.seed>[0], started.userId);
   await accounts(c).describeWorkspace(id, demo.blueprint.app.name, demo.blueprint.app.color);
   remember(c, started.session);
   return c.json(await accounts(c).me(started.session.token));

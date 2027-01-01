@@ -1,16 +1,518 @@
 {
+  "day": "2027-01-01",
   "blueprint": {
     "app": {
-      "name": "Demo",
-      "about": "",
-      "color": "#0b6e3e",
+      "name": "Flat Fix",
+      "about": "Bike repair shop with three mechanics in Vienna.",
+      "color": "#1066ae",
       "currency": "EUR",
       "locale": "en-GB",
       "timezone": "Europe/Vienna"
     },
-    "tables": [],
-    "screens": []
+    "tables": [
+      {
+        "id": "customers",
+        "name": "Customers",
+        "singular": "Customer",
+        "fields": [
+          {
+            "id": "name",
+            "name": "Name",
+            "type": "text",
+            "required": true
+          },
+          {
+            "id": "phone",
+            "name": "Phone",
+            "type": "phone"
+          },
+          {
+            "id": "email",
+            "name": "Email",
+            "type": "email"
+          },
+          {
+            "id": "notes",
+            "name": "Notes",
+            "type": "longtext"
+          }
+        ],
+        "access": "everyone",
+        "public": "none"
+      },
+      {
+        "id": "repairs",
+        "name": "Repairs",
+        "singular": "Repair",
+        "fields": [
+          {
+            "id": "bike",
+            "name": "Bike",
+            "type": "text",
+            "required": true
+          },
+          {
+            "id": "customer",
+            "name": "Customer",
+            "type": "link",
+            "table": "customers",
+            "required": true
+          },
+          {
+            "id": "status",
+            "name": "Status",
+            "type": "choice",
+            "options": ["Dropped off", "Quoted", "Waiting for parts", "Fixing", "Ready", "Collected"],
+            "required": true
+          },
+          {
+            "id": "mechanic",
+            "name": "Mechanic",
+            "type": "choice",
+            "options": ["Aylin", "Jonas", "Tom"]
+          },
+          {
+            "id": "due",
+            "name": "Promised by",
+            "type": "date"
+          },
+          {
+            "id": "price",
+            "name": "Price",
+            "type": "money"
+          },
+          {
+            "id": "paid",
+            "name": "Paid",
+            "type": "checkbox"
+          },
+          {
+            "id": "quoted_ok",
+            "name": "Quote agreed",
+            "type": "checkbox"
+          },
+          {
+            "id": "part_ordered",
+            "name": "Part ordered",
+            "type": "checkbox"
+          },
+          {
+            "id": "work",
+            "name": "Work needed",
+            "type": "longtext"
+          },
+          {
+            "id": "called",
+            "name": "Customer called",
+            "type": "checkbox"
+          }
+        ],
+        "access": "everyone",
+        "public": "none"
+      }
+    ],
+    "screens": [
+      {
+        "id": "today",
+        "name": "Today",
+        "icon": "sunrise",
+        "access": "everyone",
+        "source": "import { Badge, Card, Grid, List, money, navigate, Page, Panel, relative, Stack, Stat, today, useRows, useSql } from \"@inhouse/kit\";\n\nfunction daysInShop(row) {\n  if (!row.created_at) return 0;\n  const dropped = new Date(row.created_at).getTime();\n  return Math.max(0, Math.floor((Date.now() - dropped) / 86400000));\n}\n\nexport default function Today() {\n  const { rows: late } = useRows(\"repairs\", { where: { status: { \"!=\": \"Collected\" }, due: { \"<\": today() } }, order: \"due\" });\n  const { rows: waiting } = useRows(\"repairs\", { where: { status: \"Waiting for parts\", part_ordered: false }, order: \"due\" });\n  const { rows: ready } = useRows(\"repairs\", { where: { status: \"Ready\" }, order: \"due\" });\n  const { rows: unpromised } = useRows(\"repairs\", { where: { status: \"Dropped off\" }, order: \"due\" });\n  const { rows: inShop } = useRows(\"repairs\", { where: { status: { \"!=\": \"Collected\" } }, order: \"created_at\" });\n  const { rows: t } = useSql(\n    `select sum(case when status <> 'Collected' and due < ? then 1 end) as late,\n     sum(case when status = 'Ready' and paid = 0 then price end) as to_collect\n     from repairs`, [today()]);\n  const totals = t[0] ?? {};\n  const oldest = [...inShop].sort((a, b) => daysInShop(b) - daysInShop(a));\n  const maxDays = Math.max(1, ...oldest.map(daysInShop));\n  return (\n    <Page title=\"Today\" description=\"What needs your attention before closing.\">\n      <Card title=\"Longest in the shop\" description=\"Bikes that have been here longest first.\">\n        <Stack gap=\"2\">\n          {oldest.map((r) => {\n            const days = daysInShop(r);\n            const danger = days > 7;\n            return (\n              <div key={r.id} className=\"flex items-center gap-3 cursor-pointer\" onClick={() => navigate(\"repairs\")}>\n                <span className={`w-10 shrink-0 font-display text-3xl tabular-nums ${danger ? \"text-danger\" : \"\"}`}>{days}</span>\n                <span className=\"text-muted text-xs\">days</span>\n                <div className=\"flex-1 min-w-0\">\n                  <div className=\"flex justify-between gap-2\">\n                    <span className=\"truncate font-medium\">{r.bike}</span>\n                    <Badge>{r.status}</Badge>\n                  </div>\n                  <div className=\"mt-1 h-4 rounded-full bg-raised overflow-hidden\">\n                    <div className=\"h-full rounded-full\" style={{ width: `${(days / maxDays) * 100}%`, background: danger ? \"var(--danger, #dc2626)\" : \"var(--accent)\" }} />\n                  </div>\n                </div>\n              </div>\n            );\n          })}\n          {oldest.length === 0 && <div className=\"text-muted\">Nothing in the shop</div>}\n        </Stack>\n      </Card>\n      <Panel>\n        <Stat label=\"Promised and late\" value={totals.late ?? 0} tone={totals.late ? \"danger\" : undefined} hint={totals.late ? \"Call them today\" : \"Nothing is late\"} />\n        <Stat label=\"Waiting to collect\" value={money(totals.to_collect ?? 0)} hint={`${ready.length} bike${ready.length === 1 ? \"\" : \"s\"} ready`} />\n      </Panel>\n      <Grid columns={2}>\n        <Card title=\"Part not ordered yet\" description=\"These bikes are stuck until you order.\">\n          <List rows={waiting} lead={(r) => r.due ? relative(r.due) : \"\"} title={(r) => r.bike} subtitle={(r) => r.work} meta={(r) => r.mechanic ?? \"\"} empty=\"Nothing waiting on you\" onClick={(r) => navigate(\"repairs\")} />\n        </Card>\n        <Card title=\"Promised and late\">\n          <List rows={late} lead={(r) => r.due ? relative(r.due) : \"\"} title={(r) => r.bike} subtitle={(r) => r.work} meta={(r) => r.status} empty=\"Everyone is on time\" onClick={(r) => navigate(\"repairs\")} />\n        </Card>\n        <Card title=\"Ready to collect\">\n          <List rows={ready} title={(r) => r.bike} subtitle={(r) => r.paid ? \"Paid\" : `${money(r.price)} to collect`} meta={(r) => r.mechanic ?? \"\"} empty=\"Nothing ready yet\" onClick={(r) => navigate(\"repairs\")} />\n        </Card>\n        <Card title=\"Dropped off, not quoted yet\" description=\"Get quotes out before people start calling.\">\n          <List rows={unpromised} lead={(r) => r.due ? relative(r.due) : \"\"} title={(r) => r.bike} subtitle={(r) => r.work} empty=\"Everything is quoted\" onClick={(r) => navigate(\"repairs\")} />\n        </Card>\n      </Grid>\n    </Page>\n  );\n}"
+      },
+      {
+        "id": "workshop",
+        "name": "Workshop",
+        "icon": "wrench",
+        "access": "everyone",
+        "source": "import { Board, Page } from \"@inhouse/kit\";\n\nexport default function Workshop() {\n  return (\n    <Page title=\"Workshop\" description=\"Where every bike is right now. Drag through the steps as work moves on.\">\n      <Board table=\"repairs\" by=\"status\" fields={[\"mechanic\", \"due\", \"price\", \"customer\"]} order=\"due\" sum=\"price\" />\n    </Page>\n  );\n}\n"
+      },
+      {
+        "id": "week",
+        "name": "This week",
+        "icon": "calendar-days",
+        "access": "everyone",
+        "source": "import { Page, WeekPlan } from \"@inhouse/kit\";\n\nexport default function Week() {\n  return (\n    <Page title=\"This week\" description=\"Who is on which bike, and what is promised when.\">\n      <WeekPlan table=\"repairs\" date=\"due\" by=\"mechanic\" title=\"bike\" color=\"status\" />\n    </Page>\n  );\n}\n"
+      },
+      {
+        "id": "repairs",
+        "name": "Repairs",
+        "icon": "list-checks",
+        "access": "everyone",
+        "source": "import { Page, RecordTable } from \"@inhouse/kit\";\n\nexport default function Repairs() {\n  return (\n    <Page title=\"Repairs\" description=\"Every bike that has come through the door.\">\n      <RecordTable table=\"repairs\" fields={[\"bike\", \"customer\", \"status\", \"mechanic\", \"due\", \"price\", \"paid\", \"quoted_ok\", \"part_ordered\"]} order=\"-due\" filters={[\"status\", \"mechanic\"]} search csv />\n    </Page>\n  );\n}\n"
+      },
+      {
+        "id": "customers",
+        "name": "Customers",
+        "icon": "users",
+        "access": "everyone",
+        "source": "import { navigate, Page, RecordTable } from \"@inhouse/kit\";\n\nexport default function Customers() {\n  return (\n    <Page title=\"Customers\" description=\"Everyone who has dropped a bike off.\">\n      <RecordTable table=\"customers\" fields={[\"name\", \"phone\", \"email\", \"notes\"]} search onOpen={(row) => navigate(\"customer\", { id: row.id })} add edit />\n    </Page>\n  );\n}\n"
+      },
+      {
+        "id": "customer",
+        "name": "Customer",
+        "icon": "user",
+        "access": "everyone",
+        "source": "import { Button, Card, Empty, navigate, Page, RecordDetails, RecordTable, useParams, useRow } from \"@inhouse/kit\";\n\nexport default function Customer() {\n  const { id } = useParams();\n  const { row, loading } = useRow(\"customers\", id);\n  if (!loading && !row) return <Empty title=\"Choose a customer\" action={<Button icon=\"arrow-left\" onClick={() => navigate(\"customers\")}>All customers</Button>} />;\n  return (\n    <Page title={row?.name ?? \"\"} actions={<Button icon=\"arrow-left\" onClick={() => navigate(\"customers\")}>All customers</Button>}>\n      <Card>\n        <RecordDetails table=\"customers\" id={id} fields={[\"name\", \"phone\", \"email\", \"notes\"]} />\n      </Card>\n      <RecordTable table=\"repairs\" title=\"Repairs\" where={{ customer: id }} fields={[\"bike\", \"status\", \"mechanic\", \"due\", \"price\", \"paid\"]} order=\"-due\" add />\n    </Page>\n  );\n}\n"
+      }
+    ]
   },
-  "rows": {},
-  "thread": { "title": "Demo", "messages": [] }
+  "rows": {
+    "customers": [
+      {
+        "id": "c3",
+        "name": "Sofia Brandner",
+        "phone": "020 7946 0101",
+        "email": "sofia.b@example.com",
+        "notes": null,
+        "created_at": "2027-01-01T13:26:39.689Z"
+      },
+      {
+        "id": "c4",
+        "name": "David Kos",
+        "phone": "020 7946 0102",
+        "email": null,
+        "notes": null,
+        "created_at": "2027-01-01T13:26:39.689Z"
+      },
+      {
+        "id": "c5",
+        "name": "Elif Demir",
+        "phone": "020 7946 0103",
+        "email": null,
+        "notes": "E-bike, call before any extra work",
+        "created_at": "2027-01-01T13:26:39.689Z"
+      },
+      {
+        "id": "c6",
+        "name": "Jonas Weber",
+        "phone": "020 7946 0104",
+        "email": null,
+        "notes": null,
+        "created_at": "2027-01-01T13:26:39.689Z"
+      },
+      {
+        "id": "c1",
+        "name": "Maria Hofer",
+        "phone": "020 7946 0105",
+        "email": "maria.hofer@example.com",
+        "notes": "Regular, old Koga",
+        "created_at": "2027-01-01T13:26:39.688Z"
+      },
+      {
+        "id": "c2",
+        "name": "Peter Leitner",
+        "phone": "020 7946 0106",
+        "email": null,
+        "notes": "Always in a hurry",
+        "created_at": "2027-01-01T13:26:39.688Z"
+      }
+    ],
+    "repairs": [
+      {
+        "id": "n22epspxmrgs",
+        "bike": "Cannondale Synapse",
+        "customer": "c3",
+        "status": "Fixing",
+        "mechanic": "Aylin",
+        "due": "2027-01-02",
+        "price": 140,
+        "paid": false,
+        "quoted_ok": true,
+        "part_ordered": false,
+        "work": "Wheel truing, new cassette",
+        "called": false,
+        "created_at": "2027-01-01 13:27:03"
+      },
+      {
+        "id": "j8nxcsjy6sin",
+        "bike": "Scott Speedster",
+        "customer": "c2",
+        "status": "Fixing",
+        "mechanic": "Tom",
+        "due": "2027-01-04",
+        "price": 160,
+        "paid": false,
+        "quoted_ok": true,
+        "part_ordered": false,
+        "work": "Headset replacement, cable service",
+        "called": false,
+        "created_at": "2026-12-31 13:27:03"
+      },
+      {
+        "id": "xmhfnza35aix",
+        "bike": "Bianchi road bike",
+        "customer": "c1",
+        "status": "Ready",
+        "mechanic": "Jonas",
+        "due": "2026-12-30",
+        "price": 60,
+        "paid": true,
+        "quoted_ok": true,
+        "part_ordered": false,
+        "work": "Winter check",
+        "called": true,
+        "created_at": "2026-12-30 13:27:03"
+      },
+      {
+        "id": "gngeymu78h7e",
+        "bike": "KTM e-bike",
+        "customer": "c3",
+        "status": "Quoted",
+        "mechanic": "Aylin",
+        "due": "2027-01-06",
+        "price": 180,
+        "paid": false,
+        "quoted_ok": true,
+        "part_ordered": false,
+        "work": "Battery mount replacement, new tyres",
+        "called": true,
+        "created_at": "2026-12-29 13:27:03"
+      },
+      {
+        "id": "kcahx8iuvb2n",
+        "bike": "Cube E-bike",
+        "customer": "c5",
+        "status": "Waiting for parts",
+        "mechanic": "Tom",
+        "due": "2027-01-04",
+        "price": 210,
+        "paid": false,
+        "quoted_ok": false,
+        "part_ordered": false,
+        "work": "Bosch motor error code, needs replacement unit",
+        "called": false,
+        "created_at": "2026-12-29 13:27:03"
+      },
+      {
+        "id": "dgze5pv4dfh7",
+        "bike": "Pegasus bike",
+        "customer": "c5",
+        "status": "Dropped off",
+        "mechanic": "Tom",
+        "due": "2027-01-05",
+        "price": null,
+        "paid": false,
+        "quoted_ok": false,
+        "part_ordered": false,
+        "work": "Mudguard cracked, seatpost loose",
+        "called": false,
+        "created_at": "2026-12-24 13:27:03"
+      },
+      {
+        "id": "izhvfegff49r",
+        "bike": "Koga Miyata",
+        "customer": "c1",
+        "status": "Waiting for parts",
+        "mechanic": "Aylin",
+        "due": "2026-12-29",
+        "price": 120,
+        "paid": false,
+        "quoted_ok": false,
+        "part_ordered": true,
+        "work": "New bottom bracket, front brake pads",
+        "called": false,
+        "created_at": "2026-12-23 13:27:03"
+      },
+      {
+        "id": "4ec8e33xm9ce",
+        "bike": "Trek Marlin 5",
+        "customer": "c2",
+        "status": "Ready",
+        "mechanic": "Jonas",
+        "due": "2027-01-01",
+        "price": 85,
+        "paid": false,
+        "quoted_ok": true,
+        "part_ordered": false,
+        "work": "Full service, chain replaced",
+        "called": true,
+        "created_at": "2026-12-21 13:27:03"
+      },
+      {
+        "id": "bvhqzuejinh7",
+        "bike": "Giant Escape",
+        "customer": "c6",
+        "status": "Quoted",
+        "mechanic": "Jonas",
+        "due": "2027-01-03",
+        "price": 95,
+        "paid": false,
+        "quoted_ok": false,
+        "part_ordered": false,
+        "work": "New chain and both brake cables",
+        "called": false,
+        "created_at": "2026-12-21 13:27:03"
+      },
+      {
+        "id": "zafcf43499q5",
+        "bike": "City bike",
+        "customer": "c4",
+        "status": "Dropped off",
+        "mechanic": null,
+        "due": "2027-01-04",
+        "price": null,
+        "paid": false,
+        "quoted_ok": false,
+        "part_ordered": false,
+        "work": "Flat rear tyre, gears slipping - quote first",
+        "called": false,
+        "created_at": "2026-12-21 13:27:03"
+      }
+    ]
+  },
+  "thread": {
+    "title": "Our workshop app",
+    "messages": [
+      {
+        "role": "user",
+        "parts": [
+          {
+            "type": "text",
+            "text": "We're Flat Fix, a bike repair shop with three mechanics: Aylin, Jonas and Tom. People drop bikes off, we quote, wait for parts, fix, then call them. I lose track of which bikes are waiting for parts and who we promised what."
+          }
+        ]
+      },
+      {
+        "role": "assistant",
+        "parts": [
+          {
+            "type": "text",
+            "text": "I'll build a repair tracker for your workshop: bikes move from dropped off to quoted, parts, fixing, ready and collected, with a board showing where every bike is."
+          },
+          {
+            "type": "step",
+            "id": "chatcmpl-tool-b0cd2a5976fcb490",
+            "label": "Named the app Flat Fix",
+            "status": "done"
+          },
+          {
+            "type": "step",
+            "id": "chatcmpl-tool-b7641e937f46688f",
+            "label": "Set up Customers, Repairs",
+            "status": "done"
+          },
+          {
+            "type": "step",
+            "id": "chatcmpl-tool-bd16580754cba76d",
+            "label": "Set up Customers, Repairs",
+            "status": "done"
+          },
+          {
+            "type": "step",
+            "id": "chatcmpl-tool-86daf515303c0014",
+            "label": "Added examples to Customers, Repairs",
+            "status": "done"
+          },
+          {
+            "type": "text",
+            "text": "Now the screens:"
+          },
+          {
+            "type": "step",
+            "id": "chatcmpl-tool-936d74e2224981e7",
+            "label": "Built Today",
+            "status": "done"
+          },
+          {
+            "type": "step",
+            "id": "chatcmpl-tool-871de467c6f2620f",
+            "label": "Built Workshop",
+            "status": "done"
+          },
+          {
+            "type": "step",
+            "id": "chatcmpl-tool-8422f7ffd7b43674",
+            "label": "Built This week",
+            "status": "done"
+          },
+          {
+            "type": "step",
+            "id": "chatcmpl-tool-8776af550cd98e22",
+            "label": "Built Repairs",
+            "status": "done"
+          },
+          {
+            "type": "step",
+            "id": "chatcmpl-tool-8c4ba71f10cece3a",
+            "label": "Built Customers",
+            "status": "done"
+          },
+          {
+            "type": "step",
+            "id": "chatcmpl-tool-bb7aff4559e1197b",
+            "label": "Built Customer",
+            "status": "done"
+          },
+          {
+            "type": "step",
+            "id": "chatcmpl-tool-bb028e2d5e04bfe4",
+            "label": "Arranged the navigation",
+            "status": "done"
+          },
+          {
+            "type": "text",
+            "text": "Done. Flat Fix now has Today (late promises, parts not ordered, ready to collect), a workshop board that follows each bike from dropped off to collected, a week plan per mechanic, and full repair and customer lists with phone numbers. Try the Today screen first — the Koga Miyata is three days late and Elif's Cube e-bike still needs its Bosch part ordered. Say \"Review and apply\" to go live."
+          }
+        ]
+      },
+      {
+        "role": "user",
+        "parts": [
+          {
+            "type": "text",
+            "text": "Nice. One change to the first screen: I read it from across the shop. Put the bikes that have been here longest at the top, one bar each, with the number of days really big, and anything over a week in red."
+          }
+        ]
+      },
+      {
+        "role": "assistant",
+        "parts": [
+          {
+            "type": "step",
+            "id": "chatcmpl-tool-a2043a471dc08e6b",
+            "label": "Looked at Today",
+            "status": "done"
+          },
+          {
+            "type": "step",
+            "id": "chatcmpl-tool-8d425a27a1819e33",
+            "label": "Built Today",
+            "status": "done"
+          },
+          {
+            "type": "step",
+            "id": "chatcmpl-tool-80bab1fd65f417f7",
+            "label": "Looked at the data",
+            "status": "done"
+          },
+          {
+            "type": "step",
+            "id": "chatcmpl-tool-bbbaac64ca096e80",
+            "label": "Changed Today",
+            "status": "done"
+          },
+          {
+            "type": "text",
+            "text": "The bars work, but every example bike was created today so all show 0 days. I'll stagger the example drop-off dates so the screen shows what it really looks like."
+          },
+          {
+            "type": "step",
+            "id": "chatcmpl-tool-87a6ef436fe79110",
+            "label": "Sorted the imported rows",
+            "status": "done"
+          },
+          {
+            "type": "step",
+            "id": "chatcmpl-tool-8628195d91359338",
+            "label": "Looked at Today",
+            "status": "done"
+          },
+          {
+            "type": "text",
+            "text": "Done. The Today screen now opens with \"Longest in the shop\": one bar per bike, ordered by days in the shop, the number of days in big print, and anything over a week turns red. Check it from across the room."
+          }
+        ]
+      }
+    ]
+  }
 }

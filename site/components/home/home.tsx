@@ -8,7 +8,7 @@ import { Learn } from "./learn";
 import { AppWindow } from "./window";
 
 /** How long one business stays, from one change to the next. */
-const STAY = 4000;
+const STAY = 4600;
 /** The word and the object leave first. The window and the colour follow. */
 const WINDOW_DELAY = 420;
 
@@ -24,6 +24,7 @@ export function Home({ children }: { children: ReactNode }) {
   const [learning, setLearning] = useState(false);
   const [still, setStill] = useState(true);
   const change = useRef<number>(undefined);
+  const shownAlone = useRef(0);
 
   const next = useCallback(() => {
     const now = (lead.now + 1) % BUSINESSES.length;
@@ -58,7 +59,12 @@ export function Home({ children }: { children: ReactNode }) {
   const running = !(paused || held || hidden || learning || still);
   useEffect(() => {
     if (!running) return;
-    const timer = window.setTimeout(next, STAY);
+    const timer = window.setTimeout(() => {
+      next();
+      // One round, then the page rests on the first business. Nobody reads well on a ground that keeps changing.
+      shownAlone.current += 1;
+      if (shownAlone.current % BUSINESSES.length === 0) setPaused(true);
+    }, STAY);
     return () => window.clearTimeout(timer);
   }, [running, next]);
 
@@ -90,7 +96,11 @@ export function Home({ children }: { children: ReactNode }) {
         </p>
       </header>
 
-      <main className="hero">
+      <main
+        className="hero"
+        onPointerEnter={(event) => event.pointerType === "mouse" && setHeld(true)}
+        onPointerLeave={() => setHeld(false)}
+      >
         <h1 className="sr-only">Software for one business: yours</h1>
         <p className="headline">
           <span aria-hidden="true">Software for</span>

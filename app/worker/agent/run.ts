@@ -145,7 +145,7 @@ export async function runTurn(
           setStep(part.toolCallId, { status: "done" });
           break;
         case "tool-error":
-          setStep(part.toolCallId, { status: "failed", detail: text(part.error).slice(0, 500) });
+          setStep(part.toolCallId, { status: "failed", detail: describeFailure(part.error) });
           break;
         case "error":
           throw part.error;
@@ -196,6 +196,12 @@ const START: Record<string, string> = {
   set_app: "Setting up the app",
 };
 const startLabel = (tool: string) => START[tool] ?? "Working";
+
+/** Errors made for people are shown as they are. A malformed tool call only matters to the model, which tries again. */
+const describeFailure = (error: unknown) =>
+  text(error).startsWith("AI_") || (error instanceof Error && error.name.startsWith("AI_"))
+    ? "Made a mistake here and tried again."
+    : text(error).slice(0, 500);
 
 const textOf = (message: Message) =>
   message.parts

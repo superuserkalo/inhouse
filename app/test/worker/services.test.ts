@@ -81,7 +81,10 @@ describe("public screens", () => {
     await withJobs(b);
     await expect(visitor.json(`/api/p/${b.slug}`)).rejects.toThrow("no public page");
     await play(b.owner, b.live, b.id, [
-      { tool: "write_screen", args: { id: "book", name: "Book", access: "public", source: SCREEN } },
+      {
+        tool: "write_screen",
+        args: { id: "book", name: "Book", icon: "calendar", access: "public", source: SCREEN },
+      },
       { text: "ok" },
     ]);
     await b.owner.call(b.id, "draft.table", { id: "jobs", public: "add" });

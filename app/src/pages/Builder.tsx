@@ -45,7 +45,7 @@ export function Builder({ screen }: { screen?: string }) {
   const { workspace, snapshot } = useWorkspace();
   const { query } = useLocation();
   const phone = useIsPhone();
-  const [tab, setTab] = useState<"chat" | "app">("chat");
+  const [tab, setTab] = useState<"chat" | "app">(snapshot.live.screens.length ? "app" : "chat");
   const [chatOpen, setChatOpen] = useState(true);
   const attention = useStore(workspace.attention);
   const builds = canBuild(snapshot);
@@ -67,8 +67,8 @@ export function Builder({ screen }: { screen?: string }) {
     navigate(window.location.pathname, { replace: true });
   }, [workspace, query.thread]);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: reacts to each request for attention
   useEffect(() => {
+    if (!attention) return;
     setChatOpen(true);
     setTab("chat");
   }, [attention]);
