@@ -24,6 +24,7 @@ export function Frame({ init, title, request, onEvent, subscribe, className }: P
   const port = useRef<MessagePort | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [painted, setPainted] = useState(false);
+  const [left, setLeft] = useState(false);
   const latest = useRef({ init, request, onEvent });
   latest.current = { init, request, onEvent };
   const { dark, ...content } = init;
@@ -31,7 +32,7 @@ export function Frame({ init, title, request, onEvent, subscribe, className }: P
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: the signature stands for everything in `init` but the theme
   useEffect(() => {
-    if (!loaded) return;
+    if (!loaded || left) return;
     const { port1, port2 } = new MessageChannel();
     const post = (message: HostToFrame) => port1.postMessage(message);
     port1.onmessage = async ({ data }: MessageEvent<FrameToHost>) => {
@@ -52,7 +53,7 @@ export function Frame({ init, title, request, onEvent, subscribe, className }: P
       clearTimeout(timer);
       port1.close();
     };
-  }, [loaded, signature]);
+  }, [loaded, left, signature]);
 
   useEffect(() => {
     port.current?.postMessage({ type: "theme", dark } satisfies HostToFrame);
@@ -66,9 +67,12 @@ export function Frame({ init, title, request, onEvent, subscribe, className }: P
 
   function load() {
     if (!loaded) return setLoaded(true);
+    // Another page is in there now. It never gets a port, and the one from before is closed.
+    setLeft(true);
     onEvent({ type: "error", message: "The screen tried to open another page inside itself." });
   }
 
+  if (left) return null;
   return (
     <iframe
       ref={iframe}
