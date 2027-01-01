@@ -89,7 +89,7 @@ export async function readWebsite(address: string): Promise<string> {
 }
 
 /** Only public addresses by name. Workers cannot reach private networks, this keeps local development the same. */
-function publicUrl(address: string): URL {
+export function publicUrl(address: string): URL {
   let url: URL;
   try {
     url = new URL(address);

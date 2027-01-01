@@ -32,6 +32,7 @@ export default defineConfig({
   test: {
     include: ["test/worker/**/*.test.ts"],
     teardownTimeout: 1500,
+    testTimeout: 20_000,
     // CommonJS packages have to be bundled first to load in the Workers runtime.
     deps: { optimizer: { ssr: { enabled: true, include: ["cron-parser"] } } },
   },

@@ -10,7 +10,7 @@ import type {
   Table,
   Value,
 } from "../shared/types.ts";
-import { checkData } from "./access.ts";
+import { checkData, visibleTable } from "./access.ts";
 import type { Action } from "./actions.ts";
 import { shortId } from "./crypto.ts";
 import { attempt, message, type Outcome, Problem } from "./errors.ts";
@@ -50,24 +50,24 @@ export class Data extends DurableObject<Env> {
   run<R extends DataRequest>(actor: Actor, request: R): Promise<Outcome<DataResults[R["op"]]>> {
     return attempt(() => {
       checkData(actor, this.tables, request);
-      return this.handle(request) as DataResults[R["op"]];
+      return this.handle(actor, request) as DataResults[R["op"]];
     });
   }
 
-  private handle(request: DataRequest): DataResults[DataRequest["op"]] {
+  private handle(actor: Actor, request: DataRequest): DataResults[DataRequest["op"]] {
+    if (request.op === "sql") return { rows: this.select(request.sql, request.params ?? []) };
+    const table = visibleTable(actor, this.table(request.table));
     switch (request.op) {
       case "list":
-        return this.list(this.table(request.table), request);
+        return this.list(table, request);
       case "get":
-        return this.get(this.table(request.table), request.id);
+        return this.get(table, request.id);
       case "add":
-        return this.add(this.table(request.table), request.values);
+        return this.add(table, request.values);
       case "update":
-        return this.update(this.table(request.table), request.id, request.values);
+        return this.update(table, request.id, request.values);
       case "remove":
-        return this.remove(this.table(request.table), request.id);
-      case "sql":
-        return { rows: this.select(request.sql, request.params ?? []) };
+        return this.remove(table, request.id);
     }
   }
 
@@ -85,7 +85,7 @@ export class Data extends DurableObject<Env> {
   /** Runs a change the assistant proposed. Without `commit` it only checks that the change is possible. */
   write(actor: Actor, action: RowAction, commit: boolean): Promise<Outcome<string[]>> {
     return attempt(() => {
-      const table = this.table(action.table);
+      const table = visibleTable(actor, this.table(action.table));
       checkData(actor, this.tables, { op: "add", table: table.id, values: {} });
       let ids: string[] = [];
       const rollback = new Error("rollback");
@@ -347,10 +347,9 @@ function filterSql(column: string, filter: Filter, field?: Field): [string, SqlS
 }
 
 function toRow(table: Table, raw: Raw): Row {
-  const row = { ...raw } as Row;
-  for (const field of table.fields) {
-    if (field.type === "checkbox") row[field.id] = Boolean(raw[field.id]);
-  }
+  const row: Row = { id: raw.id, created_at: raw.created_at, updated_at: raw.updated_at } as Row;
+  for (const { id, type } of table.fields)
+    row[id] = type === "checkbox" ? Boolean(raw[id]) : ((raw[id] ?? null) as Value);
   return row;
 }
 

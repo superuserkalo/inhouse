@@ -1,6 +1,6 @@
 import { isStepCount, type ModelMessage, streamText, type ToolSet } from "ai";
 import type { Actor, Message, Part } from "../../shared/types.ts";
-import { canBuild } from "../access.ts";
+import { canBuild, visibleBlueprint } from "../access.ts";
 import { shortId } from "../crypto.ts";
 import { message as text } from "../errors.ts";
 import type { Workspace } from "../workspace.ts";
@@ -56,6 +56,17 @@ export async function runTurn(
     const history = workspace.store.history(threadId).filter((m) => m.id !== reply.id);
     const builds = agent.canBuild && canBuild(actor) && actor.userId !== "routine";
     await workspace.mcp.waitForConnections({ timeout: 8000 });
+    const written = new Set(
+      history
+        .filter((m) => m.role === "user" && m.by)
+        .flatMap((m) =>
+          [
+            ...textOf(m)
+              .toLowerCase()
+              .matchAll(/(?:[a-z0-9-]+\.)+[a-z]{2,}/g),
+          ].map(([host]) => host),
+        ),
+    );
     let waiting = false;
     const toolbox = buildTools(
       workspace,
@@ -63,6 +74,14 @@ export async function runTurn(
         actor,
         agent,
         threadId,
+        mentioned: (url) => {
+          const host =
+            url
+              .toLowerCase()
+              .replace(/^https?:\/\//, "")
+              .split(/[/?#:]/)[0] ?? "";
+          return written.has(host) || written.has(host.replace(/^www\./, ""));
+        },
         asked: (approvalId) => {
           waiting = true;
           reply.parts.push({ type: "approval", approvalId });
@@ -78,6 +97,8 @@ export async function runTurn(
       }
     };
 
+    const live = visibleBlueprint(actor, workspace.store.live.get());
+    const counts = await workspace.data("live").counts();
     const result = streamText({
       model: await languageModel(workspace, workspace.bindings),
       instructions: instructions({
@@ -85,9 +106,9 @@ export async function runTurn(
         agent,
         actor,
         thread,
-        live: workspace.store.live.get(),
+        live,
         draft: workspace.store.draft.get(),
-        counts: await workspace.data("live").counts(),
+        counts: Object.fromEntries(live.tables.map(({ id }) => [id, counts[id] ?? 0])),
         recent: recentSteps(history),
         now: new Date(),
       }),

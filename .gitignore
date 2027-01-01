@@ -15,5 +15,4 @@ dist/
 coverage/
 test-results/
 playwright-report/
-app/worker-configuration.d.ts
 site/next-env.d.ts

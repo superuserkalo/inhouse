@@ -42,6 +42,7 @@ import { Store, type StoredConnection, type StoredModel } from "./store.ts";
 
 const DRAFT_ROWS = 5000;
 const ASSISTANT = "assistant";
+const ROUTINE = "routine";
 const today = () => new Date().toISOString().slice(0, 10);
 
 /** One business: its app, versions, chats, agents and routines. The rows themselves live in `Data`. */
@@ -299,6 +300,9 @@ export class Workspace extends Agent<Env> {
     },
     "chat.send": async ({ threadId, text, uploads = [] }, actor) => {
       const thread = this.threadFor(threadId, actor);
+      // A reply works with the rights of whoever wrote, and everyone in the chat can read it.
+      if (thread.createdBy !== actor.userId && !thread.routineId)
+        throw new Problem("This chat belongs to someone else. Start your own chat to continue.", 403);
       const status = this.aiStatus(actor);
       if (!status.ready) throw new Problem(status.reason, 403);
       if (this.running.has(threadId))
@@ -306,9 +310,7 @@ export class Workspace extends Agent<Env> {
       if (uploads.length && !canBuild(actor)) throw new Problem("Ask an admin to import a spreadsheet.", 403);
       const attached: string[] = [];
       for (const upload of uploads) attached.push(await this.importUpload(upload));
-      const sent: Message = {
-        id: shortId(),
-        threadId,
+      const sent = this.say(threadId, {
         role: "user",
         parts: [
           { type: "text", text },
@@ -321,10 +323,7 @@ export class Workspace extends Agent<Env> {
         ],
         by: actor.name,
         status: "done",
-        createdAt: Date.now(),
-      };
-      this.store.putMessage(sent);
-      this.pushThread(threadId, { type: "message", message: sent });
+      });
       if (thread.title === "New chat")
         this.store.put("thread", { ...thread, title: text.split("\n")[0]?.slice(0, 60) ?? "" });
       this.startTurn(threadId, actor);
@@ -423,7 +422,7 @@ export class Workspace extends Agent<Env> {
     "members.invite": async ({ role }, actor, origin) => {
       if (role === "admin" && actor.role !== "owner")
         throw new Problem("Only the owner can invite an admin.", 403);
-      return { url: `${origin}/join/${await this.accounts().createInvite(this.info().id, role)}` };
+      return { url: `${origin}/join/${await this.accounts().createInvite(this.info().id, actor, role)}` };
     },
     "members.role": async ({ userId, role }, actor) => {
       if (role === "admin" && actor.role !== "owner")
@@ -664,6 +663,12 @@ export class Workspace extends Agent<Env> {
   }
 
   private startTurn(threadId: string, actor: Actor): void {
+    const status = this.aiStatus(actor);
+    if (!status.ready) {
+      this.say(threadId, { role: "assistant", parts: [], status: "failed", error: status.reason });
+      return;
+    }
+    this.store.put("speaker", { ...actor, id: threadId });
     const stop = new AbortController();
     this.running.set(threadId, stop);
     this.countTurn();
@@ -677,12 +682,31 @@ export class Workspace extends Agent<Env> {
     this.ctx.waitUntil(turn);
   }
 
+  private say(
+    threadId: string,
+    message: Pick<Message, "role" | "parts" | "status" | "error" | "by">,
+  ): Message {
+    const said: Message = { ...message, id: shortId(), threadId, createdAt: Date.now() };
+    this.store.putMessage(said);
+    this.pushThread(threadId, { type: "message", message: said });
+    return said;
+  }
+
+  /** Continues a chat with the rights of the person it belongs to, whoever decided its approvals. */
+  private async continueThread(threadId: string): Promise<void> {
+    const speaker = this.store.get("speaker", threadId);
+    if (!speaker) return;
+    const { id: _, ...actor } = speaker;
+    const current = actor.userId === ROUTINE ? actor : await this.accounts().refresh(this.info().id, actor);
+    if (current && !this.running.has(threadId)) this.startTurn(threadId, current);
+  }
+
   private waiting(threadId: string) {
     return this.store.all("approval").filter((a) => a.threadId === threadId && a.status === "waiting");
   }
 
   aiStatus(actor: Actor): Snapshot["ai"] {
-    if (actor.role === "guest")
+    if (actor.role === "guest" || this.info().demo)
       return {
         ready: false,
         reason: "The assistant is switched off in this demo. Deploy your own copy to build with it.",
@@ -782,8 +806,7 @@ export class Workspace extends Agent<Env> {
       true,
     );
     this.pushSnapshot();
-    if (!this.waiting(approval.threadId).length && !this.running.has(approval.threadId))
-      this.startTurn(approval.threadId, actor);
+    if (!this.waiting(approval.threadId).length) await this.continueThread(approval.threadId);
   }
 
   /* ------------------------------------------------- Agents and routines */
@@ -862,20 +885,17 @@ export class Workspace extends Agent<Env> {
   }
 
   private startRoutine(routine: Routine): Thread {
-    const thread = this.createThread("routine", routine.agentId, routine.name, routine.id);
+    const thread = this.createThread(ROUTINE, routine.agentId, routine.name, routine.id);
     const current = this.store.get("routine", routine.id) ?? routine;
     this.store.put("routine", { ...current, lastRunAt: Date.now(), lastThreadId: thread.id });
-    this.store.putMessage({
-      id: shortId(),
-      threadId: thread.id,
+    this.say(thread.id, {
       role: "user",
       parts: [{ type: "text", text: routine.prompt }],
       by: routine.name,
       status: "done",
-      createdAt: Date.now(),
     });
     this.store.log(routine.name, "Routine started", thread.id);
-    this.startTurn(thread.id, { userId: "routine", name: routine.name, role: "admin" });
+    this.startTurn(thread.id, { userId: ROUTINE, name: routine.name, role: "admin" });
     return thread;
   }
 

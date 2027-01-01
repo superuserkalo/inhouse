@@ -31,7 +31,13 @@ const rowCount = (n: number) => `${n} ${n === 1 ? "row" : "rows"}`;
 
 export function buildTools(
   workspace: Workspace,
-  context: { actor: Actor; agent: Agent; threadId: string; asked: (approvalId: string) => void },
+  context: {
+    actor: Actor;
+    agent: Agent;
+    threadId: string;
+    asked: (approvalId: string) => void;
+    mentioned: (url: string) => boolean;
+  },
   builds: boolean,
 ): Toolbox {
   const { actor } = context;
@@ -87,10 +93,11 @@ export function buildTools(
       ({ table, ids }) => propose({ do: "rows.remove", table, ids }),
     ),
     read_website: define(
-      "Read a public web page as text.",
+      "Read a public web page as text. Addresses the person did not mention in this chat wait for approval.",
       z.object({ url: z.string() }),
       ({ url }) => `Read ${url.replace(/^https?:\/\//, "").replace(/\/$/, "")}`,
-      ({ url }) => readWebsite(url),
+      // An address can carry data out, so only sites the person named are opened without asking.
+      async ({ url }) => (context.mentioned(url) ? readWebsite(url) : propose({ do: "website", url })),
     ),
   };
 

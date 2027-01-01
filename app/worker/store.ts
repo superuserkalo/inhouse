@@ -1,5 +1,6 @@
 import type {
   Activity,
+  Actor,
   Agent,
   Approval,
   Blueprint,
@@ -30,6 +31,8 @@ interface Documents {
   approval: StoredApproval;
   rule: Rule;
   thread: Thread;
+  /** Whose rights the replies in a thread have. The document's id is the thread's id. */
+  speaker: Actor & { id: string };
 }
 
 /** Everything a workspace keeps, except the business's rows. */
@@ -129,6 +132,7 @@ export class Store {
 
   removeThread(id: string): void {
     this.remove("thread", id);
+    this.remove("speaker", id);
     this.sql.exec("DELETE FROM messages WHERE thread_id = ?", id);
     for (const approval of this.all("approval"))
       if (approval.threadId === id) this.remove("approval", approval.id);

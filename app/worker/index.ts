@@ -1,9 +1,9 @@
 import { type Context, Hono } from "hono";
 import { getCookie, setCookie } from "hono/cookie";
-import { secureHeaders } from "hono/secure-headers";
 import { z } from "zod";
 import type { Actor, Method } from "../shared/types.ts";
 import demo from "../templates/demo.json";
+import { canBuild } from "./access.ts";
 import { firstIssue } from "./blueprint.ts";
 import { Problem, settle } from "./errors.ts";
 import { dataSchema } from "./methods.ts";
@@ -168,14 +168,6 @@ api.post("/p/:slug/data", async (c) => {
 api.notFound((c) => c.json({ error: "Not found." }, 404));
 
 const app = new Hono<App>();
-const pageSecurity = (embeddable: boolean) =>
-  secureHeaders({
-    xFrameOptions: embeddable ? false : "DENY",
-    crossOriginResourcePolicy: false,
-    referrerPolicy: "same-origin",
-  });
-app.use("/a/*", pageSecurity(false));
-app.use("/p/*", pageSecurity(true));
 app.route("/api", api);
 
 app.onError((error, c) => {
@@ -198,7 +190,6 @@ app.get("/frame/", (c) => {
       "img-src data: blob:",
       "form-action 'none'",
       "base-uri 'none'",
-      `frame-ancestors ${own}`,
     ].join("; "),
   );
   return c.html(
@@ -258,13 +249,46 @@ app.get("/a/:id/:file{icon-(192|512)\\.png}", async (c) => {
 
 // Where an outside service sends the browser back to after signing in to an MCP server.
 app.get("/mcp/:id/callback", async (c) => {
-  await member(c);
-  return (await workspaceStub(c.env, c.req.param("id"))).fetch(c.req.raw);
+  if (!canBuild(await member(c))) throw new Problem("Ask an admin to do this.", 403);
+  // Sockets trust `x-inhouse-actor`, so a browser must never be able to send either through here.
+  if (c.req.header("upgrade")) throw new Problem("Not a page.", 400);
+  const request = new Request(c.req.raw);
+  request.headers.delete("x-inhouse-actor");
+  return (await workspaceStub(c.env, c.req.param("id"))).fetch(request);
 });
 
-app.get("*", (c) => c.env.ASSETS.fetch(c.req.raw));
+app.get("*", async (c) => {
+  const asset = await c.env.ASSETS.fetch(c.req.raw);
+  const page = new Response(asset.body, asset);
+  const headers = pageHeaders(new URL(c.req.url));
+  for (const [name, value] of Object.entries(headers)) page.headers.set(name, value);
+  return page;
+});
 
 export default app;
+
+/** `frame-src 'self'` also stops a screen from leaving by navigating its frame to another site. */
+function pageHeaders({ host, pathname }: URL): Record<string, string> {
+  // Public screens may be embedded in the business's own website.
+  const embeddable = pathname.startsWith("/p/");
+  const policy = [
+    "default-src 'self'",
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob:",
+    `connect-src 'self' wss://${host}`,
+    "frame-src 'self'",
+    "object-src 'none'",
+    "base-uri 'none'",
+    "form-action 'self'",
+    `frame-ancestors ${embeddable ? "*" : "'none'"}`,
+  ].join("; ");
+  return {
+    "x-content-type-options": "nosniff",
+    "referrer-policy": "same-origin",
+    // The development server injects inline scripts, which this policy would block.
+    ...(import.meta.env.MODE === "development" ? {} : { "content-security-policy": policy }),
+  };
+}
 
 const EURO = new Set("AT BE BG CY DE EE ES FI FR GR HR IE IT LT LU LV MT NL PT SI SK".split(" "));
 const CURRENCIES: Record<string, string> = {

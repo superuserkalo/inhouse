@@ -28,7 +28,7 @@
     "@ai-sdk/anthropic": "^4.0.129",
     "@ai-sdk/openai-compatible": "^3.0.112",
     "@biomejs/biome": "^2.6.12",
-    "@cloudflare/vite-plugin": "^2.2.3",
+    "@cloudflare/vite-plugin": "^1.72.4",
     "@cloudflare/vitest-plugin": "^1.13.2",
     "@fontsource-variable/schibsted-grotesk": "^6.0.2",
     "@playwright/test": "^1.66.1",

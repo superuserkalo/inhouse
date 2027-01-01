@@ -9,6 +9,7 @@ import type {
   Table,
   Value,
 } from "../shared/types.ts";
+import { publicUrl, readWebsite } from "./agent/website.ts";
 import { settle } from "./errors.ts";
 import type { Workspace } from "./workspace.ts";
 
@@ -26,6 +27,7 @@ export type Action =
       body?: unknown;
     }
   | { do: "mcp"; connection: string; tool: string; args: Record<string, unknown>; readOnly: boolean }
+  | { do: "website"; url: string }
   | { do: "agent"; agent: Omit<Agent, "id" | "builtin"> & { id?: string } }
   | {
       do: "routine";
@@ -74,22 +76,56 @@ export async function outline(workspace: Workspace, action: Action, actor: Actor
         preview: Object.entries(action.args).map(([label, value]) => ({ label, value: show(value) })),
       };
     }
-    case "agent":
+    case "website":
+      return {
+        rule: { id: "websites", label: "Open any website" },
+        title: "Open a website nobody mentioned in this chat",
+        preview: [{ label: "Address", value: publicUrl(action.url).href }],
+      };
+    case "agent": {
+      const facts = (agent: Omit<Agent, "id" | "builtin">) => ({
+        Name: agent.name,
+        Instructions: agent.instructions,
+        "May change the app": agent.canBuild ? "yes" : "no",
+        "May use":
+          agent.connections.map((id) => workspace.connection(id).name).join(", ") || "no connections",
+      });
+      const before = action.agent.id ? workspace.store.get("agent", action.agent.id) : null;
       return {
         rule: { id: "agents", label: "Create and change agents" },
-        title: `${action.agent.id ? "Change" : "Create"} the agent ${action.agent.name}`,
-        preview: [{ label: "Instructions", value: action.agent.instructions }],
+        title: `${before ? "Change" : "Create"} the agent ${before?.name ?? action.agent.name}`,
+        preview: differences(before && facts(before), facts(action.agent)),
       };
-    case "routine":
+    }
+    case "routine": {
+      const facts = (routine: Pick<Routine, "name" | "agentId" | "prompt" | "cron" | "enabled">) => ({
+        Name: routine.name,
+        "What it does": routine.prompt,
+        When: workspace.describeSchedule(routine.cron),
+        Agent: workspace.store.get("agent", routine.agentId)?.name ?? "unknown",
+        Runs: routine.enabled ? "on schedule" : "paused",
+      });
+      const before = action.routine.id ? workspace.store.get("routine", action.routine.id) : null;
       return {
         rule: { id: "routines", label: "Create and change routines" },
-        title: `${action.routine.id ? "Change" : "Set up"} the routine ${action.routine.name}`,
-        preview: [
-          { label: "What it does", value: action.routine.prompt },
-          { label: "When", value: workspace.describeSchedule(action.routine.cron) },
-        ],
+        title: `${before ? "Change" : "Set up"} the routine ${before?.name ?? action.routine.name}`,
+        preview: differences(before && facts(before), facts(action.routine)),
       };
+    }
   }
+}
+
+/** All facts for something new, old and new values for a change. */
+function differences(
+  before: Record<string, string> | null,
+  after: Record<string, string>,
+): Approval["preview"] {
+  return Object.entries(after)
+    .filter(([label, value]) => before?.[label] !== value)
+    .map(([label, value]) => ({
+      label,
+      value: before ? `${show(before[label])} → ${show(value)}` : show(value),
+    }));
 }
 
 async function rowsDescription(
@@ -174,6 +210,8 @@ export async function perform(workspace: Workspace, action: Action, actor: Actor
       return workspace.callHttp(action);
     case "mcp":
       return workspace.callMcp(action);
+    case "website":
+      return readWebsite(action.url);
     case "agent":
       return `Saved. Agent id: ${workspace.saveAgent(action.agent).id}`;
     case "routine": {
