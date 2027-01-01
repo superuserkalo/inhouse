@@ -1,0 +1,35 @@
+{
+  "name": "inhouse-site",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "dev": "next dev --port 5201",
+    "build": "next build",
+    "start": "next start --port 5201",
+    "typecheck": "next typegen && tsc --noEmit",
+    "lint": "biome check .",
+    "format": "biome check --write ."
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.12",
+    "@fontsource-variable/inter": "^6.0.3",
+    "@fontsource/big-shoulders": "^6.0.4",
+    "@fontsource/bodoni-moda": "^6.0.2",
+    "@fontsource/cabin": "^6.0.3",
+    "@fontsource/caprasimo": "^6.0.0",
+    "@fontsource/dela-gothic-one": "^6.0.1",
+    "@fontsource/fredoka": "^6.0.1",
+    "@fontsource/shrikhand": "^6.0.0",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "gray-matter": "^4.0.3",
+    "marked": "^18.4.5",
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^7.1.2"
+  }
+}

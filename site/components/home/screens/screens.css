@@ -1,0 +1,727 @@
+/* Shared by the six example screens. */
+.w-main .logo {
+  display: block;
+  color: var(--deep);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.w-main .cta {
+  flex: none;
+  padding: 5px 12px;
+  border-radius: 8px;
+  background: var(--deep);
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.bar-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 44px;
+}
+.bar-head small {
+  display: block;
+}
+.w-main text {
+  font: 500 12px var(--ui);
+}
+
+/* ----------------------------------------------------------- Bike shop */
+
+.bike-shop .logo {
+  font: 800 31px / 29px var(--f-bike-shop);
+}
+.waits {
+  display: grid;
+  gap: 6px;
+}
+.waits li {
+  display: grid;
+  grid-template-columns: 46px 1fr auto;
+  align-items: center;
+  width: calc(56% + var(--w) * 4.89%);
+  height: 69px;
+  padding: 0 14px 0 10px;
+  border-radius: 12px;
+  background: oklch(from var(--bc) calc(0.44 + var(--n) * 0.045) c h);
+}
+.waits li.late {
+  background: #cf2b22;
+}
+.w .waits :is(b, small) {
+  display: block;
+  color: #fff;
+}
+.w .waits .days {
+  font: 800 56px / 56px var(--f-bike-shop);
+  letter-spacing: -0.02em;
+}
+.waits svg {
+  align-self: end;
+  width: 84px;
+  margin-bottom: 7px;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.w .stands {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 1fr 118px;
+  gap: 12px;
+}
+.stands section {
+  padding: 11px 13px;
+  border-radius: 12px;
+  background: var(--fill);
+}
+.stands p {
+  display: flex;
+  gap: 8px;
+  margin-top: 13px;
+}
+.stands p i {
+  width: 42px;
+  color: var(--deep);
+  font-weight: 600;
+}
+.stands p em {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+.stands .ready {
+  display: grid;
+  align-content: space-between;
+  background: #f6c945;
+}
+.w .stands strong {
+  font: 800 44px / 36px var(--f-bike-shop);
+}
+.w .stands .ready small {
+  color: #3d3000;
+}
+
+/* -------------------------------------------------------------- Bakery */
+
+.bakery .logo {
+  font: 400 27px / 30px var(--f-bakery);
+}
+.bakery {
+  --lemon: #f5cf4e;
+  --choc: #5f2f22;
+  --pistachio: #a9be68;
+  --raspberry: #d83a63;
+  --vanilla: #efcf97;
+  --fig: #73305a;
+}
+.shelf {
+  display: grid;
+  grid-template-columns: 62px 1fr;
+  position: relative;
+}
+.w .shelf .day {
+  align-self: end;
+  padding-bottom: 42px;
+  color: var(--deep);
+  font: 400 25px / 28px var(--f-bakery);
+}
+.shelf ul {
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-end;
+}
+.shelf li {
+  display: grid;
+  justify-items: center;
+  min-width: 70px;
+  text-align: center;
+  line-height: 15px;
+  white-space: nowrap;
+}
+.shelf li b {
+  position: relative;
+  margin-top: 14px;
+  font-size: 12px;
+}
+.shelf li small {
+  font-size: 11.5px;
+}
+.w .shelf .open {
+  color: var(--bc);
+  font-weight: 600;
+}
+.shelf::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 35px 62px;
+  height: 7px;
+  border-radius: 3px;
+  background: var(--deep);
+}
+.shelf svg {
+  display: block;
+  overflow: visible;
+}
+.bakery .lemon {
+  fill: var(--lemon);
+  background: var(--lemon);
+}
+.bakery .choc {
+  fill: var(--choc);
+  background: var(--choc);
+}
+.bakery .pistachio {
+  fill: var(--pistachio);
+  background: var(--pistachio);
+}
+.bakery .raspberry {
+  fill: var(--raspberry);
+  background: var(--raspberry);
+}
+.bakery .vanilla {
+  fill: var(--vanilla);
+  background: var(--vanilla);
+}
+.bakery .fig {
+  fill: var(--fig);
+  background: var(--fig);
+}
+.icing {
+  fill: #fff6e6;
+  stroke: #ecd9bd;
+  stroke-width: 0.8;
+}
+.plate {
+  fill: #d9c9c9;
+}
+.candle {
+  fill: var(--bc);
+}
+.flame {
+  fill: #f2a51f;
+}
+.berry {
+  fill: var(--raspberry);
+}
+.bloom {
+  fill: #f0a3b5;
+}
+.bloom.big {
+  fill: #b3123c;
+}
+.bloom .eye {
+  fill: #f5cf4e;
+}
+.sponge {
+  flex: 1;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: var(--fill);
+}
+.sponge ul {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+  margin-top: 6px;
+}
+.sponge li {
+  padding: 5px 8px 6px;
+  border-radius: 8px;
+  color: #2a1210;
+  font-size: 11px;
+  line-height: 14px;
+}
+.w .sponge li strong {
+  display: block;
+  color: inherit;
+  font: 400 21px / 24px var(--f-bakery);
+}
+.sponge :is(.choc, .fig, .raspberry) {
+  color: #fff;
+}
+
+/* ------------------------------------------------------------- Florist */
+
+.florist .logo {
+  font: italic 600 38px / 34px var(--f-florist);
+  letter-spacing: -0.02em;
+}
+.bed {
+  border-radius: 14px;
+  background: var(--fill);
+}
+.bed svg {
+  display: block;
+  width: 100%;
+}
+.bed text {
+  text-anchor: middle;
+}
+.bed .count {
+  fill: var(--deep);
+  font: italic 600 27px var(--f-florist);
+}
+.bed .label {
+  fill: #303030;
+}
+.stem {
+  stroke: #4f8a35;
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+.leaf {
+  fill: #6ea44d;
+}
+.ranunculus {
+  fill: #ee6a4d;
+}
+.ranunculus .in1 {
+  fill: #f58a6b;
+}
+.ranunculus .in2 {
+  fill: #fbb89f;
+}
+.ranunculus .eye {
+  fill: #c8452c;
+}
+.tulip {
+  fill: #f0b21c;
+}
+.tulip .in1 {
+  fill: #f9cd52;
+}
+.pea {
+  fill: #e987ae;
+}
+.pea .in1 {
+  fill: #f6b7cf;
+}
+.sprig {
+  fill: #7fa98c;
+}
+.anemone {
+  fill: #7a5bc0;
+}
+.anemone .eye {
+  fill: #221a38;
+}
+.daisy {
+  fill: #fff;
+}
+.daisy .eye {
+  fill: #f0b21c;
+}
+.jobs {
+  display: grid;
+  flex: 1;
+  align-content: space-between;
+  padding: 0 4px;
+}
+.jobs li {
+  display: grid;
+  grid-template-columns: 22px 118px 1fr auto;
+  align-items: center;
+  height: 32px;
+}
+.jobs i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #ee6a4d;
+}
+.jobs .s2 {
+  background: #f0b21c;
+}
+.jobs .s3 {
+  background: #7a5bc0;
+}
+
+/* ------------------------------------------------------------ Cleaning */
+
+.cleaning .logo {
+  font: 600 28px / 30px var(--f-cleaning);
+  letter-spacing: -0.02em;
+}
+.week {
+  display: grid;
+  gap: 8px;
+}
+.week-days,
+.person {
+  display: grid;
+  grid-template-columns: 62px repeat(5, 1fr);
+  gap: 5px;
+}
+.week-days {
+  color: var(--soft);
+  font-size: 12px;
+}
+.week-days span {
+  padding-left: 9px;
+}
+.week-days span:first-child {
+  grid-column: 2;
+}
+.person {
+  position: relative;
+  height: 74px;
+}
+.who {
+  align-self: center;
+}
+.who :is(b, small) {
+  display: block;
+}
+.cell {
+  display: grid;
+  gap: 4px;
+}
+.cell > span {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 7px 8px 0 9px;
+  border-radius: 9px;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 15px;
+}
+.cell > span:not(:only-child) {
+  align-items: center;
+  padding-top: 0;
+}
+.cell small {
+  color: inherit;
+}
+.cell .school {
+  background: #43239c;
+}
+.cell .office {
+  background: #7a4be0;
+}
+.cell .gym {
+  background: #b44bd6;
+}
+.cell .library {
+  background: #cdbdf7;
+  color: #2b1470;
+}
+.cell .dentist {
+  background: #a9dcf5;
+  color: #0e3a5c;
+}
+.cell .off {
+  background: #f4f2f9;
+  color: #6a6478;
+  font-weight: 450;
+}
+.cell .fresh {
+  box-shadow: 0 0 0 3px #ffd21f;
+}
+.person.over {
+  margin: 0 -6px 0 -8px;
+  padding: 7px 6px 7px 8px;
+  height: 88px;
+  border-radius: 14px;
+  background: #ffd21f;
+}
+.w .over small {
+  color: #1a1a1a;
+}
+.w .over .cell small {
+  color: inherit;
+}
+.person em {
+  position: absolute;
+  bottom: 10px;
+  left: 8px;
+  padding: 1px 7px;
+  border-radius: 6px;
+  background: #1a1a1a;
+  color: #ffd21f;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 16px;
+}
+.over .who {
+  align-self: start;
+  padding-top: 2px;
+}
+.note {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+  padding: 0 13px;
+  border-radius: 12px;
+  background: var(--fill);
+}
+.note :is(b, small) {
+  display: block;
+}
+.note .tag {
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: #ffd21f;
+  color: #1a1a1a;
+  font-size: 12px;
+  font-weight: 600;
+}
+.w .note strong {
+  margin-left: auto;
+  color: var(--deep);
+  font: 600 24px / 28px var(--f-cleaning);
+}
+
+/* --------------------------------------------------------- Surf school */
+
+.sea {
+  position: relative;
+  overflow: hidden;
+  height: 346px;
+  border-radius: 14px;
+  background: #f4a13c;
+}
+.w .sea .logo {
+  position: absolute;
+  top: 12px;
+  left: 16px;
+  color: #7c1f0b;
+  font: 400 50px / 54px var(--f-surf-school);
+  letter-spacing: -0.02em;
+}
+.sea .date {
+  position: absolute;
+  top: 17px;
+  right: 16px;
+  color: #4e1305;
+  font-weight: 600;
+}
+.sea > svg {
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+}
+.sea .sun {
+  fill: #e8542a;
+}
+.sea .water {
+  fill: #8c260e;
+}
+.sea text {
+  fill: #ffe3c7;
+  text-anchor: middle;
+}
+.sea .low {
+  font-weight: 600;
+}
+.lesson {
+  position: absolute;
+  display: grid;
+  margin-top: 12px;
+  padding: 8px 11px 9px;
+  border-radius: 12px;
+  background: #fff4e3;
+  line-height: 15px;
+  translate: -50% -100%;
+}
+.w .lesson b {
+  color: #7c1f0b;
+  font: 400 20px / 23px var(--f-surf-school);
+}
+.w .lesson small {
+  color: #5f4a40;
+}
+.w .lesson.full {
+  background: #4e1305;
+  color: #ffe3c7;
+}
+.w .lesson.full :is(b, small) {
+  color: #ffc46e;
+}
+.rack {
+  flex: 1;
+  padding: 11px 14px 8px;
+  border-radius: 12px;
+  background: var(--fill);
+}
+.rack header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.rack svg {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+}
+.rack .out {
+  fill: #e8542a;
+}
+.rack .b1 {
+  fill: #f4a13c;
+}
+.rack .b2 {
+  fill: #8c260e;
+}
+.rack .left {
+  fill: #fff;
+}
+.suits {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+.suits li {
+  padding: 7px 10px 8px;
+  border-radius: 10px;
+  background: var(--fill);
+  line-height: 16px;
+}
+.suits :is(b, small) {
+  display: block;
+}
+.suits .none {
+  background: #1f1a19;
+}
+.w .suits .none :is(b, small) {
+  color: #fff;
+}
+
+/* -------------------------------------------------------------- Moving */
+
+.moving .logo {
+  font: 400 30px / 32px var(--f-moving);
+  letter-spacing: -0.02em;
+}
+.volume {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.w .volume b {
+  color: var(--deep);
+  font: 400 30px / 32px var(--f-moving);
+  letter-spacing: -0.03em;
+}
+.truck {
+  display: block;
+  flex: none;
+  width: 100%;
+  margin-top: 2px;
+}
+.truck .floor {
+  fill: #d3efec;
+}
+.truck .cab {
+  fill: #0c9a90;
+}
+.truck .chassis {
+  fill: #0d3b39;
+}
+.truck .tyre {
+  fill: #14211f;
+}
+.truck .hub {
+  fill: #b9dedb;
+}
+.truck text {
+  fill: #fff;
+  font-weight: 600;
+}
+.truck .piano {
+  fill: #143331;
+}
+.truck .keys {
+  fill: #fff;
+}
+.truck .fridge {
+  fill: #5cb9b2;
+}
+.truck .wardrobe {
+  fill: #8a5a35;
+}
+.truck .sofa {
+  fill: #0b6b65;
+}
+.truck .seam {
+  fill: none;
+  stroke: #ffffff59;
+  stroke-width: 2;
+}
+.truck .sofa .seam {
+  fill: #ffffff2e;
+  stroke: none;
+}
+.carton {
+  fill: #c9965f;
+}
+.carton.c1 {
+  fill: #d7a872;
+}
+.carton.c2 {
+  fill: #b9854e;
+}
+.carton path {
+  fill: #f0dcc0;
+}
+.truck .space {
+  fill: #fff;
+}
+.truck .free {
+  fill: #0b5550;
+  font: 400 14.5px var(--f-moving);
+}
+.truck .free-note {
+  fill: #0b5550;
+  font-weight: 500;
+}
+.manifest {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 2px;
+}
+.route {
+  display: grid;
+  flex: 1;
+  grid-template-rows: repeat(3, 1fr);
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--fill);
+}
+.route li {
+  display: grid;
+  grid-template-columns: 48px 32px 1fr;
+  align-items: center;
+}
+.route time {
+  color: var(--deep);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.route i {
+  position: relative;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--bc);
+}
+.route li:not(:last-child) i::after {
+  content: "";
+  position: absolute;
+  top: 8px;
+  left: 5.5px;
+  width: 5px;
+  height: 56px;
+  background: var(--bc);
+}
+.route li:last-child i {
+  background: #143331;
+}
+.route :is(b, small) {
+  display: block;
+}

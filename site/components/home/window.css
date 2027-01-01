@@ -1,0 +1,283 @@
+/* Drawn at 980 pixels wide, then scaled to the window it sits in. */
+.w {
+  --bc: #2274c9;
+  --wash: oklch(from var(--bc) 0.985 0.012 h);
+  --fill: oklch(from var(--bc) 0.955 0.035 h);
+  --sel: oklch(from var(--bc) 0.915 0.065 h);
+  --deep: oklch(from var(--bc) 0.41 max(c, 0.1) h);
+  --dark: #1a1a1a;
+  --soft: #616161;
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  grid-template-columns: 272px 1fr;
+  gap: 8px;
+  width: 980px;
+  height: 606px;
+  padding: 8px;
+  background: var(--wash);
+  color: #303030;
+  font: 450 13px / 18px var(--ui);
+  letter-spacing: -0.005em;
+  transform: scale(tan(atan2(var(--win-w), 980px)));
+  transform-origin: 0 0;
+}
+.w[data-biz="bakery"] {
+  --bc: #c4264f;
+}
+.w[data-biz="florist"] {
+  --bc: #4f9a2c;
+}
+.w[data-biz="cleaning"] {
+  --bc: #7a4be0;
+}
+.w[data-biz="surf-school"] {
+  --bc: #e8542a;
+}
+.w[data-biz="moving"] {
+  --bc: #0c9a90;
+}
+.w b,
+.w strong {
+  color: var(--dark);
+  font-weight: 600;
+}
+.w small {
+  color: var(--soft);
+  font-size: 12px;
+}
+.w .mark-tile {
+  fill: var(--deep);
+}
+.w .mark-house {
+  fill: #fff;
+}
+.w-icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: #616161;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.w-tile {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  background: var(--bc);
+  color: #fff;
+  font-size: 8.5px;
+  font-weight: 650;
+  letter-spacing: 0;
+}
+
+/* ---------------------------------------------------------------- Chat */
+
+.w-chat {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-height: 0;
+}
+.w-chat > header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 8px;
+  color: var(--dark);
+  font-weight: 600;
+}
+.w-chat > header svg {
+  width: 23px;
+}
+.w-log {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-start;
+  gap: 6px;
+  min-height: 0;
+  overflow: hidden;
+  mask-image: linear-gradient(#0000, #000 56px);
+}
+.w-log p {
+  max-width: 86%;
+  padding: 7px 12px;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 0 0 1px #0000000a;
+  font-size: 12.5px;
+  line-height: 17px;
+  text-wrap: pretty;
+}
+.w-log .you {
+  align-self: flex-end;
+  background: var(--deep);
+  box-shadow: none;
+  color: #fff;
+}
+.w-log .day {
+  align-self: center;
+  margin: 4px 0 2px;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  color: #7c7c7c;
+  font-size: 11.5px;
+}
+.w-card {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 86%;
+  padding: 9px 8px;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 0 0 1px #0000000f;
+}
+.w-card .w-tile {
+  width: 33px;
+  height: 33px;
+  border-radius: 10px;
+  font-size: 12px;
+}
+.w-card span {
+  min-width: 0;
+}
+.w-card small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.w-box {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 8px;
+  padding: 6px 6px 6px 12px;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow:
+    0 0 0 1px #0000000d,
+    0 2px 8px #0000000d;
+  color: #7c7c7c;
+}
+.w-box i {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #ededed;
+}
+.w-box .w-icon {
+  width: 14px;
+  stroke: #1a1a1a;
+  stroke-width: 2.2;
+}
+
+/* ----------------------------------------------------------------- App */
+
+.w-app {
+  display: grid;
+  grid-template-columns: 166px 1fr;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 0 0 1px oklch(from var(--bc) l c h / 0.08);
+}
+.w-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 8px;
+}
+.w-nav header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 8px 9px;
+  color: var(--dark);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.w-nav span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+.w-nav > div {
+  display: grid;
+  gap: 1px;
+}
+.w-nav .on {
+  background: var(--sel);
+  color: var(--dark);
+}
+.w-nav .on .w-icon {
+  stroke: var(--deep);
+}
+.w-main {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 12px 14px 12px 12px;
+  overflow: hidden;
+}
+
+/* ------------------------------------------------------------ Changing */
+
+.w-out {
+  z-index: 1;
+  animation: w-out 0.56s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+.w-in .m {
+  animation: w-rise 0.32s var(--snap) calc(var(--i) * 70ms) both;
+}
+.w-in .n {
+  animation: w-rise 0.32s var(--snap) calc(0.38s + var(--i) * 90ms) both;
+}
+.w-in .g {
+  animation: w-rise 0.36s var(--snap) 0.14s both;
+}
+.w-in .g:nth-child(2) {
+  animation-delay: 0.25s;
+}
+.w-in .g:nth-child(3) {
+  animation-delay: 0.36s;
+}
+.w-in .g:nth-child(n + 4) {
+  animation-delay: 0.47s;
+}
+@keyframes w-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes w-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .w-out {
+    display: none;
+  }
+  .w-in * {
+    animation: none !important;
+  }
+}

@@ -1,0 +1,434 @@
+/* The docs turn the colours around: a pale ground, dark text, one blue. */
+.paper {
+  --paper: oklch(0.972 0.012 var(--h));
+  --panel: oklch(0.94 0.024 var(--h));
+  --dark: oklch(0.27 0.065 var(--h));
+  --quiet: oklch(0.44 0.06 var(--h));
+  --focus: var(--ground);
+  --gap: clamp(1.5rem, 4vw, 4rem);
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  background: var(--paper);
+  color: var(--dark);
+  font-size: 1rem;
+  line-height: 1.5;
+  letter-spacing: -0.012em;
+}
+:root:has(.paper) {
+  background: oklch(0.972 0.012 var(--h));
+  scroll-padding-top: 1.5rem;
+}
+.paper ::selection {
+  background: var(--ground);
+  color: var(--paper);
+}
+
+.docs-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: calc(var(--m) * 2 + var(--button-h));
+  padding: 0 var(--m);
+  color: var(--ground);
+}
+.docs-top nav {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+.docs-top nav a:not(.button) {
+  padding: 0.5rem 0;
+  font: 600 var(--small) / 1 var(--ui);
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+.docs-top nav a:not(.button):hover {
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+.paper .button {
+  --ink: oklch(0.5 0.134 var(--h));
+  --ground: oklch(0.972 0.012 var(--h));
+}
+.skip {
+  position: absolute;
+  z-index: 1;
+  top: 0.5rem;
+  left: 0.5rem;
+}
+.skip:not(:focus) {
+  clip-path: inset(50%);
+}
+
+/* -------------------------------------------------------------- Layout */
+
+.docs {
+  display: grid;
+  grid-template-columns: 13.5rem minmax(0, 43rem);
+  justify-content: start;
+  gap: var(--gap);
+  padding: clamp(1rem, 4vw, 3.5rem) var(--m) 6rem;
+}
+.docs-nav ul {
+  position: sticky;
+  top: 1.5rem;
+}
+.docs-nav a,
+.docs-menu a {
+  display: flex;
+  align-items: center;
+  min-height: 2.25rem;
+  margin-left: -0.75rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 0.5rem;
+  color: var(--quiet);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+.docs-nav a:hover,
+.docs-menu a:hover {
+  color: var(--dark);
+  background: var(--panel);
+}
+.docs-nav a[aria-current],
+.docs-menu a[aria-current] {
+  background: oklch(0.9 0.05 var(--h));
+  color: var(--dark);
+}
+.docs-menu {
+  display: none;
+}
+.paper h1 {
+  color: var(--ground);
+  font: 700 clamp(2.5rem, 3.83vw, 3.5rem) / 0.95 var(--display);
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+  -webkit-text-stroke: var(--heavy);
+}
+.lead {
+  margin-top: 1rem;
+  color: var(--quiet);
+  font-size: 1.1875rem;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: -0.022em;
+  text-wrap: pretty;
+}
+
+/* ------------------------------------------------------------- Reading */
+
+.prose {
+  margin-top: 2.5rem;
+  font-weight: 430;
+  line-height: 1.62;
+}
+.prose > div > * + * {
+  margin-top: 1.1em;
+}
+.prose :is(h2, h3, h4) {
+  color: var(--dark);
+  text-wrap: balance;
+}
+.prose h2 {
+  font: 700 1.8125rem / 1.1 var(--display);
+  letter-spacing: -0.035em;
+}
+.prose h3 {
+  font: 650 1.0625rem / 1.3 var(--ui);
+  letter-spacing: -0.02em;
+}
+.prose h4 {
+  font-size: 1rem;
+}
+.prose > div > * + h2 {
+  margin-top: 2em;
+}
+.prose > div > * + h3 {
+  margin-top: 2.1em;
+}
+.prose > div > h2 + *,
+.prose > div > h3 + * {
+  margin-top: 0.7em;
+}
+.prose p,
+.prose li {
+  text-wrap: pretty;
+}
+.prose strong {
+  font-weight: 650;
+}
+.prose ul,
+.prose ol {
+  padding-left: 1.3em;
+}
+.prose ul {
+  list-style: disc;
+}
+.prose ol {
+  list-style: decimal;
+}
+.prose li + li {
+  margin-top: 0.4em;
+}
+.prose li > * + * {
+  margin-top: 0.6em;
+}
+.prose li::marker {
+  color: var(--ground);
+}
+.prose a {
+  color: var(--ground);
+  font-weight: 500;
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 1px;
+}
+.prose a:hover {
+  text-decoration-thickness: 2px;
+}
+.prose .anchor {
+  color: inherit;
+  font-weight: inherit;
+  text-decoration: none;
+}
+.prose .anchor:hover {
+  text-decoration: underline;
+}
+.prose img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: 0.75rem;
+}
+.prose blockquote {
+  padding: 1.125rem 1.375rem;
+  border-radius: 1rem;
+  background: var(--ground);
+  color: var(--ink);
+  font-weight: 500;
+}
+.prose hr {
+  height: 2rem;
+  border: 0;
+}
+.prose code {
+  padding: 0.12em 0.36em;
+  border-radius: 0.375rem;
+  background: var(--panel);
+  font:
+    450 0.875em / 1.5 ui-monospace,
+    "SF Mono",
+    Menlo,
+    Consolas,
+    monospace;
+  letter-spacing: 0;
+  overflow-wrap: break-word;
+}
+.prose .code {
+  --focus: var(--ink);
+  position: relative;
+  border-radius: 0.875rem;
+  background: var(--dark);
+  color: oklch(0.95 0.02 var(--h));
+}
+.prose pre {
+  padding: 1.125rem 1.375rem;
+  border-radius: inherit;
+  overflow-x: auto;
+}
+.prose pre:focus-visible {
+  outline-offset: -4px;
+}
+.prose pre code {
+  padding: 0;
+  background: none;
+  font-size: 0.84375rem;
+  line-height: 1.75;
+  overflow-wrap: normal;
+}
+.prose .copy {
+  position: absolute;
+  top: 0.625rem;
+  right: 0.625rem;
+  height: 2rem;
+  padding: 0 0.75rem;
+  border-radius: 0.5rem;
+  background: oklch(0.93 0.028 var(--h));
+  color: var(--dark);
+  font: 600 0.75rem / 1 var(--ui);
+  letter-spacing: -0.02em;
+  cursor: pointer;
+}
+.prose .copy:hover {
+  background: #fff;
+}
+.prose .table {
+  overflow-x: auto;
+  border-radius: 0.875rem;
+  background: #fff;
+}
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+.prose th {
+  background: oklch(0.9 0.05 var(--h));
+  font-weight: 650;
+}
+.prose :is(th, td) {
+  padding: 0.6875rem 1rem;
+  text-align: left;
+  vertical-align: top;
+}
+.prose tbody tr:nth-child(even) {
+  background: oklch(0.985 0.008 var(--h));
+}
+
+/* ------------------------------------------------------------- Page end */
+
+.docs-source {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+  margin-top: 4rem;
+  color: var(--quiet);
+  font-size: 0.9375rem;
+}
+.docs-source a {
+  padding: 0.5rem 0;
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 1px;
+}
+.docs-turn {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+.docs-turn a {
+  display: grid;
+  padding: 1rem 1.25rem 1.125rem;
+  border-radius: 1rem;
+  background: var(--panel);
+  font: 700 1.3125rem / 1.15 var(--display);
+  letter-spacing: -0.03em;
+  text-decoration: none;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+.docs-turn a:hover {
+  background: var(--ground);
+  color: var(--ink);
+}
+.docs-turn a[rel="next"] {
+  grid-column: 2;
+}
+.docs-turn span {
+  margin-bottom: 0.25rem;
+  font: 500 0.875rem / 1.4 var(--ui);
+  letter-spacing: -0.02em;
+}
+
+/* -------------------------------------------------- Index and 404 page */
+
+.docs-index {
+  padding: clamp(1rem, 4vw, 3.5rem) var(--m) 6rem;
+}
+.docs-index ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: 0.75rem;
+  margin-top: 2.5rem;
+}
+.docs-index li {
+  position: relative;
+  min-height: 8.5rem;
+  padding: 1.25rem 1.375rem;
+  border-radius: 1rem;
+  background: var(--panel);
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+.docs-index li:first-child {
+  background: var(--ground);
+  color: var(--ink);
+}
+.docs-index li a {
+  font: 700 1.5rem / 1.1 var(--display);
+  letter-spacing: -0.035em;
+  text-decoration: none;
+}
+.docs-index li a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 1rem;
+}
+.docs-index li p {
+  margin-top: 0.5rem;
+  max-width: 30ch;
+  font-size: 0.9375rem;
+  font-weight: 450;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+@media (hover: hover) {
+  .docs-index li:hover {
+    background: var(--ground);
+    color: var(--ink);
+  }
+}
+.missing {
+  margin-block: auto;
+  padding: 2rem var(--m) 20vh;
+}
+.missing p:last-child {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 1.75rem;
+}
+
+@media (max-width: 55rem) {
+  .docs {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+  }
+  .docs-nav {
+    display: none;
+  }
+  .docs-menu {
+    display: block;
+    border-radius: 0.875rem;
+    background: var(--panel);
+  }
+  .docs-menu summary {
+    padding: 0.75rem 1rem;
+    border-radius: inherit;
+    font-weight: 600;
+  }
+  .docs-menu nav {
+    padding: 0 1rem 0.75rem;
+  }
+  .docs-menu a {
+    min-height: 2.75rem;
+  }
+  .docs-menu a:hover {
+    background: none;
+  }
+  .prose pre {
+    padding-top: 3.25rem;
+  }
+  .prose td {
+    min-width: 8rem;
+  }
+  .prose td:last-child {
+    min-width: 14rem;
+  }
+}
