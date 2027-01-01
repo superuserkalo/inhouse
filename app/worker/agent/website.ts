@@ -5,7 +5,7 @@ const MAX_TEXT = 12_000;
 
 /** Reads a public web page as text, for the assistant to learn about a business. */
 export async function readWebsite(address: string): Promise<string> {
-  let url = publicUrl(/^https?:\/\//i.test(address) ? address : `https://${address}`);
+  let url = publicUrl(address);
   let response: Response | undefined;
   for (let hop = 0; hop < 5; hop++) {
     response = await fetch(url, {
@@ -92,7 +92,7 @@ export async function readWebsite(address: string): Promise<string> {
 export function publicUrl(address: string): URL {
   let url: URL;
   try {
-    url = new URL(address);
+    url = new URL(/^[a-z][a-z0-9+.-]*:/i.test(address) ? address : `https://${address}`);
   } catch {
     throw new Problem(`"${address}" is not a web address.`);
   }
@@ -101,7 +101,9 @@ export function publicUrl(address: string): URL {
     !/^https?:$/.test(url.protocol) ||
     !named ||
     /\.(local|internal|localhost|test|lan|home|arpa)$/i.test(url.hostname) ||
-    url.port
+    url.port ||
+    url.username ||
+    url.password
   )
     throw new Problem(`"${address}" is not a public web address.`);
   return url;

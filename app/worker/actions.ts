@@ -10,7 +10,7 @@ import type {
   Value,
 } from "../shared/types.ts";
 import { publicUrl, readWebsite } from "./agent/website.ts";
-import { settle } from "./errors.ts";
+import { Problem, settle } from "./errors.ts";
 import type { Workspace } from "./workspace.ts";
 
 /** Something the assistant wants to do outside the draft. It runs after a person, or a saved rule, allows it. */
@@ -37,6 +37,7 @@ export type Action =
 export type Outline = { rule: Pick<Rule, "id" | "label">; title: string; preview: Approval["preview"] };
 
 const PREVIEW_ROWS = 20;
+const SHOWN = 8000;
 const count = (n: number, table: Table) => `${n} ${(n === 1 ? table.singular : table.name).toLowerCase()}`;
 
 /** Says in plain words what an action will do, and checks that it can be done at all. */
@@ -229,5 +230,8 @@ function show(value: unknown): string {
       : typeof value === "object"
         ? JSON.stringify(value, null, 2)
         : String(value);
-  return text.length > 2000 ? `${text.slice(0, 2000)}…` : text;
+  // Nobody can allow what they cannot see, so a text too long to show is refused instead of shortened.
+  if (text.length > SHOWN)
+    throw new Problem(`This is too long to show for approval. Keep each text under ${SHOWN} characters.`);
+  return text;
 }

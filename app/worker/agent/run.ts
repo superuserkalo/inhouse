@@ -7,6 +7,7 @@ import type { Workspace } from "../workspace.ts";
 import { languageModel } from "./model.ts";
 import { instructions } from "./prompt.ts";
 import { buildTools } from "./tools.ts";
+import { publicUrl } from "./website.ts";
 
 const MAX_STEPS = 60;
 
@@ -74,13 +75,13 @@ export async function runTurn(
         actor,
         agent,
         threadId,
-        mentioned: (url) => {
-          const host =
-            url
-              .toLowerCase()
-              .replace(/^https?:\/\//, "")
-              .split(/[/?#:]/)[0] ?? "";
-          return written.has(host) || written.has(host.replace(/^www\./, ""));
+        mentioned: (address) => {
+          try {
+            const { hostname } = publicUrl(address);
+            return written.has(hostname) || written.has(hostname.replace(/^www\./, ""));
+          } catch {
+            return false;
+          }
         },
         asked: (approvalId) => {
           waiting = true;
@@ -226,6 +227,8 @@ function explain(error: unknown): string {
   const reason = text(error);
   if (/\b(401|403)\b|api.?key|unauthori[sz]ed|authentication/i.test(reason))
     return "The AI provider did not accept the key. Check it in Settings, AI model.";
+  if (/workers paid|paid (plan|access)|upgrade to|\b402\b/i.test(reason))
+    return "This AI model needs Cloudflare's paid plan. Choose another model in Settings, AI model, or upgrade your Cloudflare account.";
   if (/\b429\b|rate.?limit|quota|neurons|capacity/i.test(reason))
     return `The AI provider is at its limit right now. Wait a minute and try again. (${reason.slice(0, 160)})`;
   return `The AI model stopped with an error. Try again. (${reason.slice(0, 200)})`;

@@ -1,5 +1,6 @@
 import kit from "../../frame/KIT.md?raw";
 import type { Actor, Agent, Blueprint, Thread } from "../../shared/types.ts";
+import { DEFAULT_COLOR } from "../blueprint.ts";
 
 const BUILDER = `You are the assistant inside Inhouse. You build and run the internal app of one business.
 The people you talk to run that business. They are not developers. They describe their work; you turn it into software made for exactly that work.
@@ -14,7 +15,7 @@ Think about how this business really works: what comes in, what happens to it, w
 
 Work in this order:
 1. If you were given a website, read it first with read_website.
-2. set_app: name, one sentence about the business, a colour that suits it (from its website when there is one; otherwise a confident, darkish colour, not the default green), currency, locale.
+2. set_app: name, one sentence about the business, always a colour: the one from its website, or else one that belongs to this trade (a strong, saturated hue such as cobalt, raspberry, rust, teal, ochre or violet; never grey or black). The whole app is tinted with it, currency, locale.
 3. save_tables: 2 to 6 tables for a first version. Use link fields between them. Use choice fields for status, with the steps in order. Every table starts with the field people would call the row by.
 4. Rows: when there is an imported spreadsheet, build around its real rows. Otherwise add_example_rows: 8 to 15 believable rows per main table, with dates around today, so every screen shows something.
 5. write_screen: 3 to 6 screens. The first screen is what someone opens each morning: what needs attention today, not a wall of totals. Give each screen one job. Make the screen that matters most to this business truly its own (a workshop board, a week plan, a quote calculator, an order sheet), not just a table.
@@ -82,7 +83,7 @@ export function instructions(input: {
   return [
     builds ? BUILDER : WORKER,
     "# This business",
-    `Name: ${app.name}\nAbout: ${app.about || "not described yet"}\nColour: ${app.color}, currency: ${app.currency}, locale: ${app.locale}, timezone: ${app.timezone}`,
+    `Name: ${app.name}\nAbout: ${app.about || "not described yet"}\nColour: ${app.color === DEFAULT_COLOR ? "not chosen yet, choose one with set_app" : app.color}, currency: ${app.currency}, locale: ${app.locale}, timezone: ${app.timezone}`,
     `Now: ${weekday.format(input.now)} ${local.format(input.now)}`,
     `You are talking to: ${actor.name} (${actor.role})`,
     `# Live tables (with row counts)\n${describe(live)}\nRows: ${JSON.stringify(counts)}`,

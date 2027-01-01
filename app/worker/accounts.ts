@@ -1,6 +1,6 @@
 import { DurableObject } from "cloudflare:workers";
 import type { Actor, Me, Member, Role, User, WorkspaceSummary } from "../shared/types.ts";
-import { snake } from "./blueprint.ts";
+import { DEFAULT_COLOR, snake } from "./blueprint.ts";
 import { checkPassword, hashPassword, randomToken, sha256, shortId } from "./crypto.ts";
 import { attempt, type Outcome, Problem } from "./errors.ts";
 
@@ -262,7 +262,7 @@ export class Accounts extends DurableObject<Env> {
   private insertWorkspace(userId: string, name: string, role: Role): WorkspaceSummary {
     const id = shortId(16);
     const slug = `${snake(name, "b").replaceAll("_", "-")}-${shortId(6)}`;
-    const color = "#0b6e3e";
+    const color = DEFAULT_COLOR;
     this.sql.exec("INSERT INTO workspaces VALUES (?, ?, ?, ?, ?)", id, slug, name, color, Date.now());
     this.sql.exec("INSERT INTO members VALUES (?, ?, ?, ?)", id, userId, role, Date.now());
     return { id, slug, name, color, role };

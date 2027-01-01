@@ -10,7 +10,7 @@ import type {
   Table,
   Value,
 } from "../shared/types.ts";
-import { checkData, visibleTable } from "./access.ts";
+import { canSeeTable, checkData, visibleTable } from "./access.ts";
 import type { Action } from "./actions.ts";
 import { shortId } from "./crypto.ts";
 import { attempt, message, type Outcome, Problem } from "./errors.ts";
@@ -55,7 +55,7 @@ export class Data extends DurableObject<Env> {
   }
 
   private handle(actor: Actor, request: DataRequest): DataResults[DataRequest["op"]] {
-    if (request.op === "sql") return { rows: this.select(request.sql, request.params ?? []) };
+    if (request.op === "sql") return { rows: this.select(actor, request.sql, request.params ?? []) };
     const table = visibleTable(actor, this.table(request.table));
     switch (request.op) {
       case "list":
@@ -283,11 +283,12 @@ export class Data extends DurableObject<Env> {
   }
 
   /** Runs a query and always rolls back, so nothing a query does can change data. */
-  private select(sql: string, params: Value[]): Record<string, Value>[] {
-    let rows: Record<string, Value>[] = [];
+  private select(actor: Actor, sql: string, params: Value[]): Record<string, Value>[] {
+    const rows: Record<string, Value>[] = [];
     const rollback = new Error("rollback");
     try {
       this.ctx.storage.transactionSync(() => {
+        this.hideFrom(actor);
         const cursor = this.sql.exec(sql, ...params.map((p) => (typeof p === "boolean" ? Number(p) : p)));
         for (const row of cursor) {
           rows.push(row as Record<string, Value>);
@@ -298,11 +299,33 @@ export class Data extends DurableObject<Env> {
       });
     } catch (error) {
       if (error === rollback) return rows;
-      rows = [];
       if (error instanceof Problem) throw error;
+      const reason = message(error).toLowerCase();
+      const closed = this.tables.find(
+        (t) => !canSeeTable(actor, t) && reason.includes(`no such table: ${t.id}`),
+      );
+      if (closed) throw new Problem(`You do not have access to ${closed.name}.`, 403);
       throw new Problem(`The query failed: ${message(error)}`);
     }
     return rows;
+  }
+
+  /**
+   * Takes away everything this person may not see, for the rest of the transaction. Closed tables get a random name
+   * that a query cannot know. Tables with removed fields are replaced by a view without them.
+   */
+  private hideFrom(actor: Actor): void {
+    for (const table of this.tables) {
+      const open = canSeeTable(actor, table);
+      const visible = visibleTable(actor, table).fields;
+      if (open && visible.length === table.fields.length) continue;
+      const secret = quote(`hidden_${shortId(20)}`);
+      this.sql.exec(`ALTER TABLE ${quote(table.id)} RENAME TO ${secret}`);
+      if (open) {
+        const columns = ["id", "created_at", "updated_at", ...visible.map((f) => f.id)].map(quote).join(", ");
+        this.sql.exec(`CREATE VIEW ${quote(table.id)} AS SELECT ${columns} FROM ${secret}`);
+      }
+    }
   }
 }
 

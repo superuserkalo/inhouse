@@ -33,13 +33,8 @@ export function checkData(actor: Actor, tables: Table[], request: DataRequest): 
   if (canBuild(actor)) return;
 
   if (request.op === "sql") {
+    // `Data` hides what this person may not see from the query itself.
     if (actor.role === "public") throw new Problem("Reports are not available on public screens.", 403);
-    // SQLite has no way to build a table name at run time, so a closed table
-    // can only be read by a query that spells out its name.
-    const sql = request.sql.toLowerCase();
-    const closed = tables.find((table) => !canSeeTable(actor, table) && sql.includes(table.id));
-    if (closed) throw new Problem(`You do not have access to ${closed.name}.`, 403);
-    checkRemovedFields(sql, tables);
     return;
   }
 
@@ -49,24 +44,6 @@ export function checkData(actor: Actor, tables: Table[], request: DataRequest): 
   const allowed =
     table.public === "add" ? request.op === "add" : request.op === "list" || request.op === "get";
   if (!allowed) throw new Problem("Visitors cannot do this.", 403);
-}
-
-/** Members may not read removed fields: not by name, and not with a `*` that would include them. */
-function checkRemovedFields(sql: string, tables: Table[]): void {
-  const code = sql.replace(
-    /('(?:[^']|'')*')|("(?:[^"]|"")*")|--[^\n]*|\/\*[\s\S]*?\*\//g,
-    (_, text?: string, identifier?: string) => (text ? "''" : (identifier ?? " ")),
-  );
-  if (!/^\s*(select|with)\b/.test(code)) throw new Problem("Reports can only read data.", 403);
-  const everything = /(?:\b(?:select|distinct|all|returning)|[,.])\s*\*/.test(code);
-  for (const table of tables) {
-    if (!sql.includes(table.id)) continue;
-    const removed = table.fields.filter((field) => field.hidden);
-    const named = removed.find((field) => new RegExp(`\\b${field.id}\\b`).test(sql));
-    if (named) throw new Problem(`${table.name} no longer has the field ${named.name}.`, 403);
-    if (removed.length && everything)
-      throw new Problem(`Name the fields you need from ${table.name} instead of using *.`);
-  }
 }
 
 const MEMBER_METHODS = new Set<Method>([
