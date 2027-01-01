@@ -60,9 +60,21 @@ Inhouse is free. You pay Cloudflare and your AI provider directly.
 
 - **Cloudflare.** The free plan includes the SQLite Durable Objects that Inhouse needs, with daily limits. See
   [Durable Objects pricing](https://developers.cloudflare.com/durable-objects/platform/pricing/).
-- **AI.** Workers AI has a free daily allowance, which is enough to try things out. Building a whole app uses a
-  lot of it. See [Workers AI pricing](https://developers.cloudflare.com/workers-ai/platform/pricing/).
-  You can also use your own Anthropic key or any OpenAI-compatible service in **Settings, AI model**.
+- **AI.** The default model, GLM 5.3, builds a first app in under a minute and needs Cloudflare's
+  [Workers Paid plan](https://developers.cloudflare.com/workers/platform/pricing/). You can use your own Anthropic key or
+  any OpenAI-compatible service instead, in **Settings, AI model**.
+
+### On the free plan
+
+Some models run within Cloudflare's [free daily AI allowance](https://developers.cloudflare.com/workers-ai/platform/pricing/).
+GLM 4.7 Flash did best in our tests. Set it in `app/wrangler.jsonc` and deploy again:
+
+```jsonc
+"AI_MODEL": "@cf/zai-org/glm-4.7-flash"
+```
+
+Expect several minutes for a first app, simpler screens and more corrections. It is good enough to find out whether
+Inhouse suits you.
 
 Using a finished app needs no AI at all.
 

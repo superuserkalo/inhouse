@@ -43,8 +43,8 @@ npm run deploy
 Open the address it prints and create your account right away: the first account owns the installation.
 
 The assistant uses Cloudflare's own AI models, so there is no API key to set up. The default model needs
-Cloudflare's paid plan. The [deploy guide](docs/deploy.md) lists models for the free plan and how to use Anthropic or
-any OpenAI-compatible service instead.
+Cloudflare's paid plan. The [deploy guide](docs/deploy.md) explains how to run on the free plan, and how to use Anthropic
+or any OpenAI-compatible service instead.
 
 ## Docs
 

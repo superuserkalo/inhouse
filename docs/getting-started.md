@@ -25,7 +25,7 @@ After you create your account you see one box. Put in whatever you have:
 
 ## 2. Look at the draft
 
-The assistant works for a few minutes. Tables and screens appear on the right as they are made. Click around and
+The assistant starts right away, and a first version usually takes less than a minute. Tables and screens appear on the right as they are made. Click around and
 add rows. The draft has its own copy of your data, so nothing you try there is real.
 
 Ask for changes the way you would ask a colleague:
