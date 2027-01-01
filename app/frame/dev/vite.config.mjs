@@ -26,7 +26,10 @@ const policy = (origin) =>
 
 function runSql({ tables, sql, params }) {
   const db = new DatabaseSync(":memory:");
-  const quote = (name) => `"${name}"`;
+  const quote = (name) => `"${name.replaceAll('"', '""')}"`;
+  // ATTACH and VACUUM INTO could write files.
+  if (!/^\s*(select|with)\b/i.test(sql) || /\b(attach|vacuum)\b/i.test(sql))
+    throw new Error("only SELECT works here");
   for (const { id, rows, columns } of tables) {
     db.exec(`create table ${quote(id)} (${columns.map(quote).join(", ")})`);
     const insert = db.prepare(`insert into ${quote(id)} values (${columns.map(() => "?").join(", ")})`);
@@ -66,6 +69,11 @@ const frame = {
       createReadStream(file).pipe(res);
     });
     server.middlewares.use("/sql", (req, res) => {
+      // Other websites open in the same browser must not reach this.
+      if (req.method !== "POST" || req.headers.origin !== `http://${req.headers.host}`) {
+        res.statusCode = 403;
+        return res.end();
+      }
       let body = "";
       req.on("data", (part) => {
         body += part;

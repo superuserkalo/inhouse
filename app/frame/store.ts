@@ -403,8 +403,9 @@ export const ask = (text: string) => send({ type: "ask", text: String(text) });
 
 const csvCell = (value: unknown): string => {
   let text = isCell(value) ? String(value) : "";
-  // A spreadsheet would run text that starts like a formula.
-  if (typeof value === "string" && /^[=@\t\r]|^[+-](?![\d\s(.])/.test(text)) text = `'${text}`;
+  // A spreadsheet runs text starting with these as a formula. Plain numbers and phone numbers are safe.
+  if (typeof value === "string" && /^[=@+\-\t\r]/.test(text) && !/^[+-][\d\s().,-]*$/.test(text))
+    text = `'${text}`;
   return /[",\n\r]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
 };
 const isCell = (value: unknown) => value !== null && value !== undefined;

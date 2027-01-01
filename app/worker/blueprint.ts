@@ -348,8 +348,10 @@ export function toCsv(table: Table, rows: Record<string, Value>[]): string {
   const fields = table.fields.filter((f) => !f.hidden);
   const cell = (value: Value | undefined) => {
     if (value === null || value === undefined) return "";
-    // A leading = + - or @ would run as a formula when the file is opened in a spreadsheet.
-    const text = typeof value === "string" && /^[=+\-@\t\r]/.test(value) ? `'${value}` : String(value);
+    // A spreadsheet runs text starting with these as a formula. Plain numbers and phone numbers are safe.
+    const formula =
+      typeof value === "string" && /^[=+\-@\t\r]/.test(value) && !/^[+-][\d\s().,-]*$/.test(value);
+    const text = formula ? `'${value}` : String(value);
     return /[",\n\r]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
   };
   return [

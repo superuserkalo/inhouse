@@ -13,6 +13,7 @@ export async function languageModel(workspace: Workspace, env: Env): Promise<Lan
     case "openai-compatible":
       return createOpenAICompatible({ name: "custom", baseURL: baseUrl as string, apiKey })(model);
     case "cloudflare":
-      return createAI({ binding: env.AI }).languageModel(model);
+      // Some models think at full length unless told otherwise, which leaves people waiting for minutes.
+      return createAI({ binding: env.AI }).languageModel(model, { reasoningEffort: "low" });
   }
 }

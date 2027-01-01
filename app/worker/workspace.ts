@@ -63,9 +63,14 @@ export class Workspace extends Agent<Env> {
 
   override onStart(): void {
     // A reply that was running when this object stopped cannot continue by itself.
-    for (const left of this.store.unfinished()) this.store.putMessage({ ...left, status: "stopped" });
     for (const thread of this.store.all("thread"))
       if (thread.status === "running") this.store.put("thread", { ...thread, status: "idle" });
+    for (const left of this.store.unfinished()) {
+      const message: Message = { ...left, status: "stopped" };
+      this.store.putMessage(message);
+      this.pushThread(message.threadId, { type: "message", message });
+    }
+    if (this.store.info.get()) this.pushSnapshot();
     this.mcp.onServerStateChanged(() => this.pushSnapshot());
   }
 
