@@ -1,0 +1,27 @@
+name: Something does not work
+description: Report a bug
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      description: Steps to get there help most. Leave out customer data.
+    validations: { required: true }
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where?
+      options: [Building with the assistant, Using an app, A generated screen, Approvals or connections, Routines, Installing or deploying, Website or docs]
+    validations: { required: true }
+  - type: input
+    id: model
+    attributes:
+      label: AI provider and model
+      placeholder: Cloudflare, @cf/zai-org/glm-5.3
+  - type: textarea
+    id: logs
+    attributes:
+      label: Errors
+      description: From the screen, the browser console or `npx wrangler tail`.
+      render: text

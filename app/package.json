@@ -1,0 +1,58 @@
+{
+  "name": "inhouse",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "Describe your business and get the internal app it runs on. Open source, on your own Cloudflare account.",
+  "cloudflare": {
+    "bindings": {
+      "APP_SECRET": {
+        "description": "A long random string that encrypts saved API keys. Generate one with: openssl rand -base64 32"
+      }
+    }
+  },
+  "scripts": {
+    "dev": "npm run build:frame && vite",
+    "build": "npm run build:frame && vite build",
+    "build:frame": "vite build --config vite.frame.config.ts",
+    "deploy": "npm run build && wrangler deploy",
+    "types": "wrangler types --strict-vars=false",
+    "typecheck": "wrangler types --strict-vars=false >/dev/null && tsc -b",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "test": "vitest run",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@ai-sdk/anthropic": "^4.0.129",
+    "@ai-sdk/openai-compatible": "^3.0.112",
+    "@biomejs/biome": "^2.6.12",
+    "@cloudflare/vite-plugin": "^2.2.3",
+    "@cloudflare/vitest-plugin": "^1.13.2",
+    "@fontsource-variable/schibsted-grotesk": "^6.0.2",
+    "@playwright/test": "^1.66.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^26.6.12",
+    "@types/papaparse": "^5.5.3",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "agents": "^0.39.0",
+    "ai": "^7.1.23",
+    "cron-parser": "^5.12.1",
+    "hono": "^5.0.7",
+    "lucide-react": "^1.98.0",
+    "papaparse": "^5.7.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "read-excel-file": "^9.3.35",
+    "sucrase": "^3.35.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^4.1.12",
+    "wrangler": "^4.177.0",
+    "zod": "^4.6.7"
+  }
+}

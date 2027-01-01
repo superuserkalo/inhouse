@@ -1,0 +1,14 @@
+name: Idea
+description: Suggest an improvement
+labels: [idea]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What were you trying to do in your business?
+      description: The situation is more useful than the solution.
+    validations: { required: true }
+  - type: textarea
+    id: today
+    attributes:
+      label: How do you do it today?

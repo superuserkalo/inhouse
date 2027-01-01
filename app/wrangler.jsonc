@@ -1,0 +1,37 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "inhouse",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-08-15",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+  "ai": { "binding": "AI" },
+  "assets": {
+    "directory": "./dist/client",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*", "/frame/*", "/a/*", "/p/*", "/mcp/*"]
+  },
+  "durable_objects": {
+    "bindings": [
+      { "name": "ACCOUNTS", "class_name": "Accounts" },
+      { "name": "WORKSPACE", "class_name": "Workspace" },
+      { "name": "DATA", "class_name": "Data" }
+    ]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Accounts", "Workspace", "Data"] }],
+  "vars": {
+    // "invite": the first account owns the installation, everyone else needs an invite link.
+    // "open": anyone can sign up.
+    "SIGNUPS": "invite",
+    // "on" adds a "Try the demo" button that gives each visitor a throwaway workspace.
+    "DEMO": "off",
+    // "off" stops workspaces from publishing screens to people outside the team.
+    "PUBLIC_PAGES": "on",
+    // Workers AI model used until a workspace picks its own.
+    "AI_MODEL": "@cf/zai-org/glm-5.3",
+    // How many assistant replies one workspace may start per day on the built-in model.
+    // Leave empty for no limit.
+    "AI_DAILY_LIMIT": ""
+  }
+}

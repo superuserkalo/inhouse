@@ -1,0 +1,33 @@
+/* Colour and shape shared by the interface (src) and the screens (frame).
+   --accent comes from the business's own colour and is set at runtime. */
+:root {
+  --bg: #f2f5f1;
+  --surface: #ffffff;
+  --raised: #e6ebe5;
+  --ink: #14201a;
+  --muted: #53605a;
+  --accent: #0b6e3e;
+  --accent-ink: #ffffff;
+  --accent-soft: color-mix(in oklab, var(--accent) 12%, var(--surface));
+  --danger: #b3261e;
+  --danger-soft: #fbe9e7;
+  --warn: #7a5200;
+  --warn-soft: #fdf1d6;
+  --radius-s: 6px;
+  --radius-m: 10px;
+  --font: "Schibsted Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: light;
+}
+[data-theme="dark"] {
+  --bg: #0f1411;
+  --surface: #171f1a;
+  --raised: #232d27;
+  --ink: #e9f0eb;
+  --muted: #9fada4;
+  --accent-soft: color-mix(in oklab, var(--accent) 26%, var(--surface));
+  --danger: #ff9a90;
+  --danger-soft: #3b1c19;
+  --warn: #f0c36a;
+  --warn-soft: #362a12;
+  color-scheme: dark;
+}
