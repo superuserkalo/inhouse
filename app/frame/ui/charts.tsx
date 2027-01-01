@@ -65,7 +65,7 @@ function prepare({ data, label, value, x, y }: ChartProps) {
     const key = typeof entry === "object" ? entry.key : entry;
     return {
       name: (typeof entry === "object" && entry.label) || (typeof key === "string" ? words(key) : "Value"),
-      color: numbers.length > 1 ? slot(index) : "var(--accent-text)",
+      color: numbers.length > 1 ? slot(index) : "var(--mark)",
       values: rows.map((row) => toNumber(read(row, key)) ?? 0),
     };
   });
@@ -153,13 +153,15 @@ function Tooltip({
   const left = Math.min(Math.max(x, 76), Math.max(width - 76, 76));
   return (
     <div
-      className="pointer-events-none absolute z-10 w-max max-w-56 rounded-sm bg-ink px-3 py-2 text-sm text-bg shadow-float"
+      className="pointer-events-none absolute z-10 w-max max-w-56 rounded-sm bg-accent px-2.5 py-1.5 text-sm text-accent-ink shadow-float"
       style={{ left, top: y, transform: "translate(-50%, calc(-100% - 10px))" }}
     >
-      <div className="opacity-80">{title}</div>
+      <div>{title}</div>
       {lines.map((line) => (
-        <div key={line.name ?? line.text} className="flex items-center gap-2 font-medium tabular-nums">
-          {line.name && <span className="size-2 rounded-full" style={{ background: line.color }} />}
+        <div key={line.name ?? line.text} className="flex items-center gap-2 font-semibold tabular-nums">
+          {line.name && (
+            <span className="size-2 rounded-full ring-1 ring-accent-ink" style={{ background: line.color }} />
+          )}
           {line.name && <span className="font-normal">{line.name}</span>}
           <span className={line.name ? "ml-auto" : ""}>{line.text}</span>
         </div>
@@ -171,7 +173,7 @@ function Tooltip({
 function Legend({ series }: { series: Series[] }) {
   if (series.length < 2) return null;
   return (
-    <ul className="mb-3 flex flex-wrap gap-x-5 gap-y-1 text-sm">
+    <ul className="mb-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
       {series.map((s) => (
         <li key={s.name} className="flex items-center gap-2">
           <span className="size-2.5 rounded-full" style={{ background: s.color }} />
@@ -249,7 +251,7 @@ function guard(props: ChartProps, count: number): ReactNode | null {
   return null;
 }
 
-const textWidth = (text: string, size = 13) => text.length * size * 0.56;
+const textWidth = (text: string, size = 11.5) => text.length * size * 0.56;
 
 /** Shows every label that fits, evenly spaced. */
 const labelStep = (labels: string[], band: number) =>
@@ -276,7 +278,7 @@ function Bars({
   raw,
   series,
   horizontal,
-  height = 240,
+  height = 220,
   format,
   title,
   className,
@@ -301,11 +303,11 @@ function Bars({
     caps ? Math.max(...all, 0) || 1 : (ticks.at(-1) as number),
   ];
   const left = caps ? 0 : Math.max(...ticks.map((t) => textWidth(text(t, true)))) + 12;
-  const [top, bottom] = [caps ? 24 : 10, 28];
+  const [top, bottom] = [caps ? 20 : 8, 22];
   const plot = height - top - bottom;
   const band = (width - left) / labels.length;
   const y = (v: number) => top + plot * (1 - (v - low) / (high - low || 1));
-  const thick = Math.min(28, (band * 0.64) / series.length);
+  const thick = Math.min(112, (band * (single ? 0.88 : 0.8)) / series.length);
   const step = labelStep(labels, band);
   const hover = useActive(labels.length, (px) => {
     const index = Math.floor((px - left) / band);
@@ -334,9 +336,9 @@ function Bars({
           <svg width={width} height={height} aria-hidden="true" className="block">
             {at !== null && (
               <rect
-                x={left + at * band + 1}
+                x={left + at * band}
                 y={0}
-                width={Math.max(band - 2, 1)}
+                width={Math.max(band, 1)}
                 height={height}
                 rx={6}
                 fill="var(--hover)"
@@ -349,7 +351,7 @@ function Bars({
                   x={left - 10}
                   y={y(t) + 4}
                   textAnchor="end"
-                  className="fill-muted text-[0.8125rem] tabular-nums"
+                  className="fill-muted text-xs tabular-nums"
                 >
                   {text(t, true)}
                 </text>
@@ -370,20 +372,15 @@ function Bars({
                   {caps && (
                     <text
                       x={center}
-                      y={Math.min(y(series[0]?.values[i] ?? 0), y(0)) - 8}
+                      y={Math.min(y(series[0]?.values[i] ?? 0), y(0)) - 6}
                       textAnchor="middle"
-                      className="fill-ink text-[0.8125rem] font-medium tabular-nums"
+                      className="fill-ink text-xs font-semibold tabular-nums"
                     >
                       {text(series[0]?.values[i] ?? 0, true)}
                     </text>
                   )}
                   {i % step === 0 && (
-                    <text
-                      x={center}
-                      y={height - 8}
-                      textAnchor="middle"
-                      className="fill-muted text-[0.8125rem]"
-                    >
+                    <text x={center} y={height - 5} textAnchor="middle" className="fill-muted text-xs">
                       {label}
                     </text>
                   )}
@@ -423,11 +420,12 @@ const longLabel = (value: unknown, short: string) =>
 function bar(x: number, width: number, zero: number, end: number): string {
   const size = Math.abs(zero - end);
   if (size < 0.5) return "";
-  const r = Math.min(4, width / 2, size);
+  const r = Math.min(6, width / 2, size);
   const up = end < zero ? 1 : -1;
   return `M${x} ${zero}V${end + r * up}Q${x} ${end} ${x + r} ${end}H${x + width - r}Q${x + width} ${end} ${x + width} ${end + r * up}V${zero}Z`;
 }
 
+/** Names, flat bars and values, each in a column of its own. */
 function LyingBars({
   labels,
   series,
@@ -436,32 +434,34 @@ function LyingBars({
   className,
   ...rest
 }: Common & { labels: string[]; series: Series[]; text: (n: number) => string; title?: string }) {
-  const values = series[0]?.values ?? [];
   const high = Math.max(...series.flatMap((s) => s.values), 0) || 1;
   return (
     <div {...dom(rest)} className={cx("min-w-0", className)}>
       <Legend series={series} />
-      <ul aria-label={title ?? "Bar chart"} className="flex flex-col gap-3.5">
+      <ul
+        aria-label={title ?? "Bar chart"}
+        className="grid grid-cols-[fit-content(45%)_minmax(4rem,1fr)_auto] gap-x-3 gap-y-2"
+      >
         {labels.map((label, i) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: labels may repeat
-          <li key={i}>
-            <div className="flex justify-between gap-4 text-sm">
-              <span className="min-w-0 truncate">{label}</span>
-              {series.length === 1 && (
-                <span className="font-medium tabular-nums">{text(values[i] ?? 0)}</span>
-              )}
-            </div>
-            {series.map((s) => (
-              <div key={s.name} className="mt-1.5 flex items-center gap-2">
-                <div
-                  className="h-2.5 min-w-0.5 rounded-r-[4px]"
+          <li key={i} className="col-span-full grid grid-cols-subgrid items-center">
+            <span className="truncate">{label}</span>
+            <span className="grid gap-0.5">
+              {series.map((s) => (
+                <span
+                  key={s.name}
+                  className={cx("block min-w-0.5 rounded-[5px]", series.length > 1 ? "h-3" : "h-5")}
                   style={{ width: `${(Math.max(s.values[i] ?? 0, 0) / high) * 100}%`, background: s.color }}
                 />
-                {series.length > 1 && (
-                  <span className="text-sm text-muted tabular-nums">{text(s.values[i] ?? 0)}</span>
-                )}
-              </div>
-            ))}
+              ))}
+            </span>
+            <span className="text-right font-semibold tabular-nums">
+              {series.map((s) => (
+                <span key={s.name} className="block">
+                  {text(s.values[i] ?? 0)}
+                </span>
+              ))}
+            </span>
           </li>
         ))}
       </ul>
@@ -482,7 +482,7 @@ function Lines({
   labels,
   raw,
   series,
-  height = 240,
+  height = 220,
   format,
   title,
   className,
@@ -528,7 +528,7 @@ function Lines({
                 x={left - 14}
                 y={y(t) + 4}
                 textAnchor="end"
-                className="fill-muted text-[0.8125rem] tabular-nums"
+                className="fill-muted text-xs tabular-nums"
               >
                 {text(t, true)}
               </text>
@@ -540,9 +540,9 @@ function Lines({
                     // biome-ignore lint/suspicious/noArrayIndexKey: labels may repeat
                     key={i}
                     x={x(i)}
-                    y={height - 8}
+                    y={height - 5}
                     textAnchor="middle"
-                    className="fill-muted text-[0.8125rem]"
+                    className="fill-muted text-xs"
                   >
                     {label}
                   </text>
@@ -552,7 +552,7 @@ function Lines({
               <path
                 d={`${path(series[0].values)}L${x(count - 1)} ${y(0)}L${x(0)} ${y(0)}Z`}
                 fill={series[0].color}
-                opacity={0.1}
+                opacity={0.14}
               />
             )}
             {series.map((s) => (
@@ -561,7 +561,7 @@ function Lines({
                   d={path(s.values)}
                   fill="none"
                   stroke={s.color}
-                  strokeWidth={2}
+                  strokeWidth={2.5}
                   strokeLinejoin="round"
                   strokeLinecap="round"
                 />
@@ -606,8 +606,9 @@ function Lines({
   );
 }
 
-/* --------------------------------------------------------------- Donut */
+/* -------------------------------------------------------------- Shares */
 
+/** Shares of a whole as one divided bar with its parts named below, which reads faster than a ring. */
 export function DonutChart(props: ChartProps) {
   const { labels, series } = prepare({
     ...props,
@@ -626,65 +627,38 @@ export function DonutChart(props: ChartProps) {
   const total = shown.reduce((t, p) => t + p.value, 0);
   const tones = shown.map((p) => toneOf(p.label));
   const byTone = shown.every((p) => isKnownChoice(p.label)) && new Set(tones).size === tones.length;
-  const [radius, ring] = [70, 20];
-  const around = 2 * Math.PI * radius;
-  let start = 0;
+  const look = (i: number) =>
+    byTone ? { className: `tone-${tones[i]}`, color: "var(--tone)" } : { className: "", color: slot(i) };
   if (!total) return <Empty title="No data yet" className="py-8!" />;
   return (
     <figure
       {...dom(props)}
-      className={cx("my-auto flex flex-wrap items-center gap-x-8 gap-y-5", props.className)}
+      className={cx("flex min-w-0 flex-col gap-3", props.className)}
       aria-labelledby={titleId}
     >
       <figcaption id={titleId} className="sr-only">
         {props.title ?? "Shares of the total"}
       </figcaption>
-      <svg viewBox="0 0 160 160" className="w-40 shrink-0" aria-hidden="true">
-        {shown.map((part, i) => {
-          const length = (part.value / total) * around;
-          const gap = shown.length > 1 ? Math.min(2, length / 2) : 0;
-          const offset = start;
-          start += length;
-          return (
-            <circle
-              key={part.label}
-              className={byTone ? `tone-${tones[i]}` : undefined}
-              cx={80}
-              cy={80}
-              r={radius}
-              fill="none"
-              stroke={byTone ? "var(--tone)" : slot(i)}
-              strokeWidth={ring}
-              strokeDasharray={`${length - gap} ${around - length + gap}`}
-              strokeDashoffset={-offset}
-              transform="rotate(-90 80 80)"
-            >
-              <title>{`${part.label}: ${text(part.value)}`}</title>
-            </circle>
-          );
-        })}
-        <text
-          x={80}
-          y={80}
-          textAnchor="middle"
-          dominantBaseline="central"
-          className="fill-ink text-xl font-semibold"
-        >
-          {text(total, true)}
-        </text>
-      </svg>
-      <ul className="flex min-w-44 flex-1 flex-col gap-1.5 text-sm">
+      <div className="flex h-9 gap-0.5 overflow-hidden rounded-sm" aria-hidden="true">
         {shown.map((part, i) => (
-          <li key={part.label} className="flex items-center gap-2.5">
+          <div
+            key={part.label}
+            title={`${part.label}: ${text(part.value)}`}
+            className={cx("min-w-1", look(i).className)}
+            style={{ flex: `${part.value} 0 0`, background: look(i).color }}
+          />
+        ))}
+      </div>
+      <ul className="grid grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] gap-x-5 gap-y-1">
+        {shown.map((part, i) => (
+          <li key={part.label} className="flex items-center gap-2">
             <span
-              className={cx("size-2.5 shrink-0 rounded-full", byTone && `tone-${tones[i]}`)}
-              style={{ background: byTone ? "var(--tone)" : slot(i) }}
+              className={cx("size-2.5 shrink-0 rounded-full", look(i).className)}
+              style={{ background: look(i).color }}
             />
-            <span className="min-w-0 flex-1 truncate">{part.label}</span>
-            <span className="font-medium tabular-nums">{text(part.value)}</span>
-            <span className="w-10 text-right text-muted tabular-nums">
-              {Math.round((part.value / total) * 100)}%
-            </span>
+            <span className="min-w-0 truncate">{part.label}</span>
+            <span className="font-semibold tabular-nums">{text(part.value)}</span>
+            <span className="text-muted tabular-nums">{Math.round((part.value / total) * 100)}%</span>
           </li>
         ))}
       </ul>

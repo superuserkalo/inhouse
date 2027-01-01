@@ -315,10 +315,7 @@ function ReadyTable({
   }
 
   return (
-    <section
-      {...dom(rest)}
-      className={cx("flex min-w-0 flex-col gap-4 rounded-md bg-surface p-4 sm:p-6", className)}
-    >
+    <section {...dom(rest)} className={cx("flex min-w-0 flex-col gap-3", className)}>
       {title && <h2 id={heading}>{title}</h2>}
       {(search !== false || filters.length > 0 || mayAdd || csv !== false) && (
         <div className="flex flex-wrap items-center gap-2">
@@ -327,7 +324,7 @@ function ReadyTable({
               value={typed}
               onChange={setTyped}
               placeholder={`Search ${table.name.toLowerCase()}`}
-              className="max-sm:flex-1 sm:w-64"
+              className="max-sm:flex-1 sm:w-60"
             />
           )}
           {narrow && addButton && <div className="order-1">{addButton}</div>}
@@ -486,13 +483,13 @@ function Cell({
         label={`${field.name}: ${shown || "none"}. Change`}
         trigger={{
           className: cx(
-            "hit inline-flex max-w-full items-center gap-1 rounded-sm py-0.5 pr-1 pl-2 text-[0.8125rem] font-medium leading-5 transition-colors",
-            shown ? `tone-fill ${toneClass(undefined, shown)}` : "text-muted hover:bg-hover",
+            "hit inline-flex max-w-full items-center gap-0.5 rounded-full py-0.5 pr-1.5 pl-2.5 text-sm font-medium transition-colors",
+            shown ? `is-quiet ${toneClass(undefined, shown)}` : "text-muted hover:bg-hover",
           ),
           content: (
             <>
               <span className="truncate">{shown || "Choose"}</span>
-              <Icon name="chevron-down" size={14} className="opacity-60" />
+              <Icon name="chevron-down" size={12} className="opacity-65" />
             </>
           ),
         }}
@@ -518,7 +515,7 @@ function Grid({
 }: RowsProps & { sort: ListQuery["order"]; onSort(field: Field): void; heading?: string }) {
   const { table, columns, rows, open, titleOf, actions } = shared;
   return (
-    <div className="-mx-3 overflow-x-auto px-px py-1">
+    <div className="-mx-2.5 overflow-x-auto px-px">
       <table aria-labelledby={heading} aria-label={heading ? undefined : table.name}>
         <thead>
           <tr>
@@ -545,7 +542,7 @@ function Grid({
                       {label}
                       <Icon
                         name={active === "desc" ? "arrow-down" : "arrow-up"}
-                        size={14}
+                        size={12}
                         className={
                           active ? "" : "opacity-0 group-hover:opacity-50 group-focus-visible:opacity-50"
                         }
@@ -585,7 +582,7 @@ function Grid({
                   <td
                     key={column.key}
                     className={cx(
-                      "h-13 max-w-72",
+                      "h-9 max-w-72",
                       column.right && "text-right",
                       !column.render && "truncate",
                       index > 0 && (isLong ? "text-muted" : ""),
@@ -598,7 +595,7 @@ function Grid({
                       <button
                         type="button"
                         onClick={() => open(row)}
-                        className="max-w-full truncate rounded-sm text-left font-medium"
+                        className="max-w-full truncate rounded-sm text-left font-semibold"
                       >
                         {content === null
                           ? titleOf(row)
@@ -614,7 +611,7 @@ function Grid({
               })}
               {actions && (
                 <td className="w-px whitespace-nowrap text-right">
-                  <span className="inline-flex gap-2">{actions(row)}</span>
+                  <span className="inline-flex gap-1.5">{actions(row)}</span>
                 </td>
               )}
             </tr>
@@ -658,7 +655,7 @@ function Cards({ table, columns, rows, text, titleOf, open, mayEdit, actions }: 
         const inside = (
           <>
             <span className="flex items-baseline justify-between gap-3">
-              <span className="min-w-0 truncate font-medium">{heading}</span>
+              <span className="min-w-0 truncate font-semibold">{heading}</span>
               {amount && <span className="shrink-0 tabular-nums">{text(amount, row)}</span>}
             </span>
             {(line.length > 0 || (badge && text(badge, row))) && (

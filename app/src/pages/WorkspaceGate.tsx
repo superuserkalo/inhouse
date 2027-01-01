@@ -47,7 +47,7 @@ function Ready({ workspace, children }: { workspace: Workspace; children: ReactN
 
   if (!value) {
     return (
-      <p role="status" className="grid h-full place-items-center text-muted">
+      <p role="status" className="grid h-full place-items-center bg-wash text-muted">
         Opening your app
       </p>
     );

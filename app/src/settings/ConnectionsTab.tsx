@@ -64,7 +64,7 @@ export function ConnectionsTab() {
                 {connection.signInUrl && (
                   <a
                     href={connection.signInUrl}
-                    className="inline-flex h-8 items-center rounded-m bg-accent px-3 text-sm font-medium text-accent-ink phone:h-11"
+                    className="inline-flex h-7 items-center rounded-m bg-accent px-2.5 text-sm font-semibold text-accent-ink phone:h-11"
                   >
                     Sign in
                   </a>
@@ -137,7 +137,7 @@ function ConnectionDialog({ connection, onClose }: { connection: Input; onClose:
         </>
       }
     >
-      <form id="connection" onSubmit={save} className="grid gap-5">
+      <form id="connection" onSubmit={save} className="grid gap-4">
         {!connection.id && (
           <div className="grid gap-2">
             <Segmented

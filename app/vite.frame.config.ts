@@ -13,6 +13,12 @@ export default defineConfig({
     outDir: "public/frame",
     emptyOutDir: true,
     cssCodeSplit: false,
-    lib: { entry: "frame/main.tsx", name: "InhouseFrame", formats: ["iife"], fileName: () => "kit.js", cssFileName: "kit" },
+    lib: {
+      entry: "frame/main.tsx",
+      name: "InhouseFrame",
+      formats: ["iife"],
+      fileName: () => "kit.js",
+      cssFileName: "kit",
+    },
   },
 });

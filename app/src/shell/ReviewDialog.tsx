@@ -48,7 +48,7 @@ export function ReviewDialog({ onClose }: { onClose: () => void }) {
       onClose();
       say(
         `Version ${version.number} is live for your team.`,
-        <ButtonLink href={`/a/${workspace.id}`} size="s" className="bg-bg! text-ink!">
+        <ButtonLink href={`/a/${workspace.id}`} size="s" className="bg-accent-ink! text-accent!">
           Open the app
         </ButtonLink>,
       );
@@ -84,7 +84,7 @@ export function ReviewDialog({ onClose }: { onClose: () => void }) {
             </p>
             <div className="flex justify-end gap-2">
               <Button onClick={() => setDiscarding(false)}>Keep the draft</Button>
-              <Button kind="danger" busy={busy === "discard"} onClick={discard} className="bg-surface!">
+              <Button kind="danger" busy={busy === "discard"} onClick={discard} className="bg-card!">
                 Discard it
               </Button>
             </div>
@@ -112,7 +112,7 @@ export function ReviewDialog({ onClose }: { onClose: () => void }) {
         )
       }
     >
-      <form id="apply" onSubmit={apply} className="grid gap-6">
+      <form id="apply" onSubmit={apply} className="grid gap-5">
         <p className="text-muted">
           {working
             ? "The assistant is still working. You can apply when it is finished."
@@ -120,9 +120,9 @@ export function ReviewDialog({ onClose }: { onClose: () => void }) {
         </p>
 
         {warnings.length > 0 && (
-          <section className="grid gap-2 rounded-m bg-warn-soft p-4 text-warn">
+          <section className="grid gap-1.5 rounded-m bg-warn-soft p-3.5 text-warn">
             <h3 className="flex items-center gap-2 font-semibold">
-              <TriangleAlert size={18} aria-hidden /> Visible outside your team
+              <TriangleAlert size={15} aria-hidden /> Visible outside your team
             </h3>
             <ul className="grid gap-1">
               {warnings.map((change) => (
@@ -151,13 +151,13 @@ export function ReviewDialog({ onClose }: { onClose: () => void }) {
 function Group({ title, changes }: { title: string; changes: Change[] }) {
   if (!changes.length) return null;
   return (
-    <section>
-      <h3 className="text-base font-semibold">{title}</h3>
-      <dl className="mt-2 grid gap-3">
+    <section className="rounded-[10px] bg-surface p-3.5 dark:bg-raised">
+      <h3 className="font-semibold">{title}</h3>
+      <dl className="mt-2 grid gap-2">
         {ORDER.map((what) => {
           const some = changes.filter((change) => change.what === what);
           return some.length ? (
-            <div key={what} className="grid grid-cols-[8rem_1fr] gap-3">
+            <div key={what} className="grid grid-cols-[7rem_1fr] gap-3">
               <dt className="text-muted">{WHAT[what]}</dt>
               <dd>
                 <ul className="grid gap-1">

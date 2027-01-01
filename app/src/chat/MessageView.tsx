@@ -23,15 +23,15 @@ function group(parts: Part[]): Block[] {
 
 export function UserBubble({ text, files = [], by }: { text: string; files?: string[]; by?: string }) {
   return (
-    <div className="ml-10 grid justify-items-end gap-1.5">
+    <div className="ml-auto grid max-w-[86%] justify-items-end gap-1.5">
       {by && <span className="text-sm text-muted">{by}</span>}
       {files.map((file) => (
-        <span key={file} className="flex items-center gap-2 rounded-m bg-raised px-3 py-2 text-sm">
-          <FileSpreadsheet size={16} aria-hidden /> {file}
+        <span key={file} className="flex items-center gap-1.5 rounded-bubble bg-raised px-3 py-1.5 text-sm">
+          <FileSpreadsheet size={14} aria-hidden /> {file}
         </span>
       ))}
       {text && (
-        <p className="rounded-m bg-accent px-3.5 py-2 whitespace-pre-wrap text-accent-ink [overflow-wrap:anywhere]">
+        <p className="rounded-bubble bg-accent px-3 py-1.75 whitespace-pre-wrap text-accent-ink [overflow-wrap:anywhere]">
           {text}
         </p>
       )}
@@ -72,17 +72,27 @@ export function MessageView({ message, onRetry }: { message: Message; onRetry?: 
     running && !waiting && !(lastBlock?.type === "steps" && lastBlock.steps.at(-1)?.status === "running");
 
   return (
-    <article aria-label="Reply" className="grid gap-3">
+    <article aria-label="Reply" className="grid grid-cols-[minmax(0,1fr)] gap-1.5">
       {blocks.map((block, index) => {
         const key = `${block.type}-${index}`;
-        if (block.type === "text") return <Markdown key={key} text={block.text} />;
+        if (block.type === "text")
+          return (
+            <div
+              key={key}
+              className="max-w-[92%] justify-self-start rounded-bubble bg-card px-3 py-1.75 has-[table,pre]:w-full has-[table,pre]:max-w-full"
+            >
+              <Markdown text={block.text} />
+            </div>
+          );
         if (block.type === "steps") {
           return <Steps key={key} steps={block.steps} running={running && block === lastBlock} />;
         }
         const approval = snapshot.approvals.find((other) => other.id === block.approvalId);
         return approval ? <ApprovalCard key={key} approval={approval} /> : null;
       })}
-      {quiet && <p className="animate-pulse text-sm text-muted">{blocks.length ? "Working" : "Thinking"}</p>}
+      {quiet && (
+        <p className="animate-pulse px-3 py-1 text-sm text-muted">{blocks.length ? "Working" : "Thinking"}</p>
+      )}
       {message.status === "failed" && (
         <Ended text={message.error ?? "The assistant could not finish this."} failed onRetry={onRetry} />
       )}
@@ -96,8 +106,8 @@ function Ended({ text, failed, onRetry }: { text: string; failed?: boolean; onRe
     <div
       className={
         failed
-          ? "grid gap-3 rounded-m bg-danger-soft p-3 text-danger"
-          : "flex items-center justify-between gap-3 text-muted"
+          ? "grid gap-2.5 rounded-bubble bg-danger-soft p-3 text-danger"
+          : "flex items-center justify-between gap-3 px-3 text-muted"
       }
     >
       <p className="text-sm [overflow-wrap:anywhere]">{text}</p>

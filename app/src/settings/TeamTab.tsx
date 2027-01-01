@@ -70,7 +70,6 @@ export function TeamTab() {
                   <Select
                     label={`Role of ${member.name}`}
                     hideLabel
-                    className="text-sm"
                     disabled={busy === member.userId || (!owner && member.role === "member")}
                     value={member.role}
                     onChange={(event) => setRole(member, event.target.value as Invited)}
@@ -146,7 +145,7 @@ function Invite({
       text="You get a link to send by email or message. Inhouse does not send anything itself."
     >
       <div className="flex flex-wrap gap-2">
-        <div className="w-40">
+        <div className="w-36">
           <Select
             label="Role"
             hideLabel

@@ -30,14 +30,14 @@ export function ThreadList({ onRemove }: { onRemove: (thread: { id: string; titl
     <div className="grid gap-1.5">
       {snapshot.threads.length >= SEARCH_FROM && (
         <div className="relative">
-          <Search size={16} className="absolute top-1/2 left-3 -translate-y-1/2 text-muted" aria-hidden />
+          <Search size={14} className="absolute top-1/2 left-2.5 -translate-y-1/2 text-muted" aria-hidden />
           <input
             type="search"
             aria-label="Search chats"
             placeholder="Search chats"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            className={cx(inputLook, "h-9 pl-9 text-sm phone:h-11 dark:bg-surface")}
+            className={cx(inputLook, "h-8 pl-8 phone:h-11")}
           />
         </div>
       )}
@@ -88,11 +88,11 @@ function Item({
           workspace.show(thread.id);
           close();
         }}
-        className="min-w-0 flex-1 rounded-m px-3 py-2 text-left"
+        className="min-w-0 flex-1 rounded-m px-2.5 py-1.5 text-left"
       >
         <span className="flex items-center gap-2">
           {thread.routineId && (
-            <CalendarClock size={15} className="shrink-0 text-muted" aria-label="Started by a routine" />
+            <CalendarClock size={13} className="shrink-0 text-muted" aria-label="Started by a routine" />
           )}
           <span className="truncate font-medium">{titleOf(thread)}</span>
         </span>
@@ -145,7 +145,7 @@ function Rename({ thread, onDone }: { thread: Thread; onDone: () => void }) {
           maxLength={80}
           onChange={(event) => setTitle(event.target.value)}
           onFocus={(event) => event.target.select()}
-          className={cx(inputLook, "h-9 phone:h-11 dark:bg-surface")}
+          className={cx(inputLook, "h-8 phone:h-11")}
         />
         <Button type="submit" kind="primary" size="s">
           Save

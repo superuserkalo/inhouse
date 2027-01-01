@@ -471,6 +471,8 @@ export type FrameToHost =
   | { type: "navigate"; screen: string; params: Record<string, string> }
   /** Put this text in the chat box. */
   | { type: "ask"; text: string }
+  /** Someone clicked a phone number or an email address. Only `tel:` and `mailto:` links are ever opened. */
+  | { type: "open"; href: string }
   /** Sent once the screen has rendered and its first data has settled. */
   | { type: "ready"; text: string }
   | { type: "error"; message: string };

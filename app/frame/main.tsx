@@ -1,10 +1,11 @@
-import latinExt from "@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-ext-wght-normal.woff2?no-inline";
-import latin from "@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-wght-normal.woff2?no-inline";
+import cabin from "@fontsource/cabin/files/cabin-latin-700-normal.woff2?no-inline";
+import cabinExt from "@fontsource/cabin/files/cabin-latin-ext-700-normal.woff2?no-inline";
+import interExt from "@fontsource-variable/inter/files/inter-latin-ext-wght-normal.woff2?no-inline";
+import inter from "@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?no-inline";
 import type { FrameInit, HostToFrame } from "@shared/types.ts";
 import { Component, type ComponentType, type ReactNode, useEffect } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { evaluate, explain } from "./evaluate.ts";
-import punctuation from "./fonts/schibsted-grotesk-punctuation.woff2?no-inline";
 import { resetFormats } from "./format.ts";
 import { aliases, kit } from "./kit.ts";
 import "./kit.css";
@@ -19,23 +20,24 @@ import { ConfirmHost, resetOverlays, Toaster } from "./ui/overlay.tsx";
 const base = (document.currentScript as HTMLScriptElement | null)?.src ?? window.location.href;
 
 // Loaded from here because the address of the stylesheet's folder is only known while running.
-// The font's tabular figures also widen the punctuation ("45 . 00"), so that comes from a cut of the same font
-// without those variants.
-for (const [url, range] of [
-  [punctuation, "U+0027, U+002C, U+002E, U+003A-003B"],
-  [
-    latin,
-    "U+0000-0026, U+0028-002B, U+002D, U+002F-0039, U+003C-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215",
-  ],
-  [latinExt, "U+0100-0130, U+0132-0151, U+0154-02BA, U+1E80-1EF9, U+20A0-20AB, U+20AD-20C0"],
+const LATIN =
+  "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD";
+const LATIN_EXT =
+  "U+0100-0130, U+0132-0151, U+0154-02BA, U+02BD-02C5, U+02C7-02CC, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+20AD-20C0";
+for (const [family, url, weight, range] of [
+  ["Inter Variable", inter, "100 900", LATIN],
+  ["Inter Variable", interExt, "100 900", LATIN_EXT],
+  ["Cabin", cabin, "700", LATIN],
+  ["Cabin", cabinExt, "700", LATIN_EXT],
 ] as const) {
   const file = url.split("/").pop() as string;
-  const font = new FontFace("Schibsted Grotesk", `url("${new URL(file, base)}") format("woff2")`, {
-    weight: "400 900",
-    display: "swap",
-    unicodeRange: range,
-  });
-  document.fonts.add(font);
+  document.fonts.add(
+    new FontFace(family, `url("${new URL(file, base)}") format("woff2")`, {
+      weight,
+      display: "swap",
+      unicodeRange: range,
+    }),
+  );
 }
 
 /* ----------------------------------------------------------- One screen */
@@ -64,7 +66,7 @@ function Crashed({ onRetry }: { onRetry?: () => void }) {
   const { screens, screen, me } = session();
   const name = screens.find((s) => s.id === screen.id)?.name ?? "This screen";
   return (
-    <main className="mx-auto w-full max-w-[44rem] px-4 pt-6 sm:px-8 sm:pt-8">
+    <main className="mx-auto w-full max-w-[40rem] px-4 pt-5 sm:px-6">
       <Notice tone="warning" title={`${name} has a problem and cannot be shown`}>
         <p>
           Your data is safe.{" "}

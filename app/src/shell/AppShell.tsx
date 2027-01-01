@@ -1,5 +1,5 @@
 import type { AppInfo, DataRequest, Screen, Snapshot, Table } from "@shared/types.ts";
-import { ChevronDown, CircleAlert, Ellipsis, RotateCcw, WandSparkles } from "lucide-react";
+import { ChevronDown, Ellipsis, RotateCcw, WandSparkles } from "lucide-react";
 import { type ReactNode, useRef, useState } from "react";
 import { useStore } from "../lib/store.ts";
 import { dark } from "../lib/theme.ts";
@@ -9,7 +9,7 @@ import { cx } from "../ui/cx.ts";
 import { Menu, MenuItem } from "../ui/Menu.tsx";
 import { NamedIcon } from "../ui/NamedIcon.tsx";
 import { say } from "../ui/Toasts.tsx";
-import { Frame } from "./Frame.tsx";
+import { Frame, openAddress } from "./Frame.tsx";
 
 type Layout =
   /** Navigation beside the screen. */
@@ -57,13 +57,13 @@ export function AppShell(props: Props) {
   if (layout === "wide") {
     return (
       <div className="flex h-full min-h-0">
-        <div className="flex w-56 shrink-0 flex-col px-3 pt-4 pb-3">
-          <div className="flex items-center gap-2.5 px-2 pb-4">
-            <AppTile name={app.name} color={app.color} />
+        <div className="flex w-44 shrink-0 flex-col p-2">
+          <div className="flex items-center gap-2 px-2 pt-1.5 pb-3">
+            <AppTile name={app.name} color={app.color} size="s" />
             <span className="line-clamp-2 min-w-0 leading-tight font-semibold">{app.name}</span>
           </div>
           <nav aria-label={app.name} className="min-h-0 flex-1 overflow-y-auto">
-            <ul className="grid grid-cols-[minmax(0,1fr)] gap-0.5">
+            <ul className="grid grid-cols-[minmax(0,1fr)] gap-px">
               {screens.map((screen) => (
                 <li key={screen.id}>
                   <NavItem {...props} screen={screen} current={screen === current} />
@@ -80,7 +80,7 @@ export function AppShell(props: Props) {
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <header className="flex h-14 shrink-0 items-center gap-2 px-3">
+      <header className="flex h-12 shrink-0 items-center gap-2 px-3">
         {layout === "compact" ? (
           <ScreenPicker {...props} current={current} />
         ) : (
@@ -117,21 +117,24 @@ function NavItem({
   screenOptions,
 }: Props & { screen: Screen; current: boolean }) {
   return (
-    <div className={cx("group flex items-center rounded-m", current ? "bg-accent-soft" : "hover-tone")}>
+    <div
+      className={cx("group relative flex items-center rounded-m", current ? "bg-accent-soft" : "hover-tone")}
+    >
       <a
         href={hrefFor(screen.id)}
         aria-current={current ? "page" : undefined}
         onClick={(event) => follow(event, () => onRoute(screen.id, {}))}
         className={cx(
-          "flex h-9 min-w-0 flex-1 items-center gap-2.5 rounded-m px-2.5",
-          current && "font-medium",
+          "flex h-7 min-w-0 flex-1 items-center gap-2 rounded-m px-2",
+          screenOptions && "group-focus-within:pr-7 group-hover:pr-7 [@media(hover:none)]:pr-7",
+          current ? "font-medium [&_svg]:text-accent-text" : "[&_svg]:text-muted",
         )}
       >
-        <NamedIcon name={screen.icon} />
+        <NamedIcon name={screen.icon} size={15} />
         <span className="truncate">{screen.name}</span>
       </a>
       {screenOptions && (
-        <div className="opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 has-aria-expanded:opacity-100 [@media(hover:none)]:opacity-100">
+        <div className="absolute right-0 opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 has-aria-expanded:opacity-100 [@media(hover:none)]:opacity-100">
           {screenOptions(screen)}
         </div>
       )}
@@ -147,7 +150,7 @@ function ScreenPicker({ app, screens, current, onRoute }: Props & { current: Scr
         <button
           type="button"
           {...props}
-          className="hover-tone flex h-11 min-w-0 items-center gap-2.5 rounded-m px-1.5"
+          className="hover-tone flex h-11 min-w-0 items-center gap-2 rounded-m px-1.5"
         >
           <AppTile name={app.name} color={app.color} />
           <span className="truncate font-semibold">{current.name}</span>
@@ -158,7 +161,7 @@ function ScreenPicker({ app, screens, current, onRoute }: Props & { current: Scr
       {screens.map((screen) => (
         <MenuItem
           key={screen.id}
-          start={<NamedIcon name={screen.icon} />}
+          start={<NamedIcon name={screen.icon} size={15} />}
           checked={screen === current}
           onSelect={() => onRoute(screen.id, {})}
         >
@@ -169,7 +172,7 @@ function ScreenPicker({ app, screens, current, onRoute }: Props & { current: Scr
   );
 }
 
-const TAB = "flex h-14 w-full min-w-0 flex-col items-center justify-center gap-0.5 rounded-m px-1 text-xs";
+const TAB = "flex h-13 w-full min-w-0 flex-col items-center justify-center gap-0.5 rounded-m px-1 text-xs";
 
 function TabBar({ app, screens, current, hrefFor, onRoute }: Props & { current: Screen }) {
   const direct = screens.length > TABS + 1 ? screens.slice(0, TABS) : screens;
@@ -209,7 +212,7 @@ function TabBar({ app, screens, current, hrefFor, onRoute }: Props & { current: 
               {rest.map((screen) => (
                 <MenuItem
                   key={screen.id}
-                  start={<NamedIcon name={screen.icon} />}
+                  start={<NamedIcon name={screen.icon} size={15} />}
                   checked={screen === current}
                   onSelect={() => onRoute(screen.id, {})}
                 >
@@ -279,6 +282,7 @@ function ScreenView({
       onEvent={(event) => {
         if (event.type === "navigate") onRoute(event.screen, event.params);
         else if (event.type === "ask") onAsk(event.text);
+        else if (event.type === "open") openAddress(event.href);
         else if (event.type === "ready") ready.current = screen.compiled;
         else if (ready.current !== screen.compiled)
           setProblem({ compiled: screen.compiled, message: event.message });
@@ -292,7 +296,7 @@ function ScreenView({
 }
 
 const FixAction = ({ onFix }: { onFix: () => void }) => (
-  <Button size="s" onClick={onFix} className="bg-bg! text-ink!">
+  <Button size="s" onClick={onFix} className="bg-accent-ink! text-accent!">
     Ask to fix it
   </Button>
 );
@@ -311,10 +315,9 @@ function ScreenProblem({
   return (
     <div role="alert" className="grid h-full place-items-center overflow-y-auto p-6">
       <div className="grid w-full max-w-md justify-items-start gap-4">
-        <CircleAlert size={28} className="text-danger" aria-hidden />
         <div>
-          <h2 className="text-xl font-semibold">This screen has a problem</h2>
-          <p className="mt-1 text-muted">
+          <h2 className="font-display text-2xl">This screen has a problem</h2>
+          <p className="mt-2 text-muted">
             {name} could not be shown. Your records are safe.
             {!onFix && " Tell the person who looks after this app if it keeps happening."}
           </p>
@@ -331,7 +334,7 @@ function ScreenProblem({
         </div>
         <details className="w-full text-sm text-muted">
           <summary className="rounded-small">What went wrong</summary>
-          <p className="mt-2 max-h-48 overflow-y-auto rounded-m bg-raised p-3 whitespace-pre-wrap [overflow-wrap:anywhere]">
+          <p className="mt-2 max-h-48 overflow-y-auto rounded-m bg-surface p-3 whitespace-pre-wrap [overflow-wrap:anywhere]">
             {message}
           </p>
         </details>

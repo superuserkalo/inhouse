@@ -26,6 +26,8 @@ Generated screens run in a sandboxed frame:
   only allows frames from your own address, so a screen cannot leave by navigating away either.
 - It can only ask the page for data, to open another screen, or to put text into the chat box. It cannot send a
   message or press apply.
+- When someone clicks a phone number or an email address, the screen can ask the page to open it. The page opens only
+  plain `tel:` and `mailto:` addresses, without prefilled text, and only right after a click.
 
 Every data request goes to the server with the rights of the person who is looking at the screen.
 

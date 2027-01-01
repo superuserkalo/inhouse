@@ -1,5 +1,6 @@
 import {
   AppWindow,
+  LoaderCircle,
   MessageSquare,
   Monitor,
   PanelLeftClose,
@@ -21,23 +22,24 @@ import { Chat } from "../chat/Chat.tsx";
 import { workspaceData } from "../lib/api.ts";
 import { takeOver } from "../lib/handover.ts";
 import { useIsPhone } from "../lib/media.ts";
-import { navigate, useLocation } from "../lib/router.tsx";
+import { Link, navigate, useLocation } from "../lib/router.tsx";
 import { useStore } from "../lib/store.ts";
 import { canBuild, useWorkspace } from "../lib/workspace.ts";
 import { AppShell } from "../shell/AppShell.tsx";
-import { Building } from "../shell/Building.tsx";
+import { Building, useProgress } from "../shell/Building.tsx";
 import { Checker } from "../shell/Checker.tsx";
 import { AccountMenu, WorkspaceMenu } from "../shell/menus.tsx";
 import { ReviewDialog } from "../shell/ReviewDialog.tsx";
 import { ScreenOptions } from "../shell/ScreenOptions.tsx";
 import { ShareMenu } from "../shell/ShareMenu.tsx";
+import { AppTile } from "../ui/Brand.tsx";
 import { Button, IconButton } from "../ui/Button.tsx";
 import { cx } from "../ui/cx.ts";
 import { Segmented } from "../ui/Field.tsx";
 import { sayError } from "../ui/Toasts.tsx";
 import { ReconnectingNote } from "./WorkspaceGate.tsx";
 
-const WIDTH = { start: 400, min: 320, max: 640 };
+const WIDTH = { start: 340, min: 300, max: 600 };
 
 export function Builder({ screen }: { screen?: string }) {
   const { workspace, snapshot } = useWorkspace();
@@ -73,28 +75,26 @@ export function Builder({ screen }: { screen?: string }) {
 
   if (!builds) return null;
 
-  const header = (
-    <div className="flex items-center gap-1 px-3 pt-2 pb-1">
-      <WorkspaceMenu current={{ id: workspace.id, name: app.name, color: app.color }} />
-      <div className="ml-auto flex">
-        <IconButton
-          label="Settings"
-          icon={Settings}
-          onClick={() => navigate(`/w/${workspace.id}/settings/business`)}
-        />
-        <AccountMenu />
-      </div>
-    </div>
+  const chat = {
+    start: <WorkspaceMenu current={{ id: workspace.id, name: app.name, color: app.color }} />,
+    end: <MadeApp onOpen={() => setTab("app")} />,
+  };
+  const account = (
+    <>
+      <IconButton
+        label="Settings"
+        icon={Settings}
+        onClick={() => navigate(`/w/${workspace.id}/settings/business`)}
+      />
+      <AccountMenu />
+    </>
   );
 
   if (phone) {
     return (
-      <div className="on-shell flex h-full flex-col">
+      <div className="flex h-full flex-col bg-wash">
         <div className={cx("min-h-0 flex-1 flex-col", tab === "chat" ? "flex" : "hidden")}>
-          {header}
-          <div className="min-h-0 flex-1">
-            <Chat />
-          </div>
+          <Chat {...chat} actions={account} />
         </div>
         <main className={cx("min-h-0 flex-1", tab === "app" ? "block" : "hidden")}>
           <Preview screen={screen} params={query} />
@@ -116,20 +116,21 @@ export function Builder({ screen }: { screen?: string }) {
   }
 
   return (
-    <div className="on-shell flex h-full">
+    <div className="flex h-full bg-wash">
       {chatOpen && (
         <ResizablePanel>
-          {header}
-          <div className="min-h-0 flex-1">
-            <Chat
-              actions={
+          <Chat
+            {...chat}
+            actions={
+              <>
+                {account}
                 <IconButton label="Hide chat" icon={PanelLeftClose} onClick={() => setChatOpen(false)} />
-              }
-            />
-          </div>
+              </>
+            }
+          />
         </ResizablePanel>
       )}
-      <main className={cx("min-w-0 flex-1 py-2 pr-2", !chatOpen && "pl-2")}>
+      <main className={cx("min-w-0 flex-1 pr-2 pb-2", !chatOpen && "pl-2")}>
         <Preview
           screen={screen}
           params={query}
@@ -142,6 +143,29 @@ export function Builder({ screen }: { screen?: string }) {
       </main>
       <Checker />
     </div>
+  );
+}
+
+/** The app as the answer to the chat: its name and its screens. Opens it. */
+function MadeApp({ onOpen }: { onOpen: () => void }) {
+  const { workspace, snapshot } = useWorkspace();
+  const { app, screens } = snapshot.draft ?? snapshot.live;
+  const first = screens[0];
+  if (!first) return null;
+  return (
+    <Link
+      href={`/w/${workspace.id}/s/${first.id}`}
+      onClick={onOpen}
+      className="arrive flex w-[86%] items-center gap-2.5 rounded-bubble bg-card p-2 hover:bg-raised"
+    >
+      <AppTile name={app.name} color={app.color} size="l" />
+      <span className="min-w-0">
+        <span className="block truncate font-semibold">{app.name}</span>
+        <span className="block truncate text-sm text-muted">
+          {screens.map(({ name }) => name).join(", ")}
+        </span>
+      </span>
+    </Link>
   );
 }
 
@@ -162,11 +186,11 @@ function TabButton({
       aria-current={current ? "page" : undefined}
       onClick={onClick}
       className={cx(
-        "flex h-12 items-center justify-center gap-2 rounded-m",
-        current ? "bg-raised font-medium" : "text-muted",
+        "flex h-11 items-center justify-center gap-2 rounded-m",
+        current ? "bg-accent-soft font-semibold" : "text-muted",
       )}
     >
-      <Icon size={18} aria-hidden />
+      <Icon size={16} aria-hidden />
       {children}
     </button>
   );
@@ -212,7 +236,7 @@ function ResizablePanel({ children }: { children: ReactNode }) {
           event.currentTarget.hasPointerCapture(event.pointerId) &&
           resize(from.current.width + event.clientX - from.current.x)
         }
-        className="my-2 w-2 shrink-0 cursor-col-resize touch-none rounded-full hover:bg-raised active:bg-raised"
+        className="-mr-1 mb-2 w-1.5 shrink-0 cursor-col-resize touch-none rounded-full hover:bg-raised active:bg-raised"
       />
     </>
   );
@@ -234,6 +258,7 @@ function Preview({
   const pending = snapshot.changes.length;
   const isLive = snapshot.liveVersion > 0;
   const working = snapshot.threads.some((thread) => thread.status === "running");
+  const progress = useProgress();
   const [view, setView] = useState<"draft" | "live">("draft");
   const target = pending && (view === "draft" || !isLive) ? "draft" : isLive ? "live" : "draft";
   const { app, tables, screens } = target === "draft" && snapshot.draft ? snapshot.draft : snapshot.live;
@@ -256,7 +281,7 @@ function Preview({
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="flex h-12 shrink-0 items-center gap-2 pb-1 phone:h-auto phone:flex-wrap phone:px-3 phone:pt-2">
+      <div className="flex h-11 shrink-0 items-center gap-2 phone:h-13 phone:px-3">
         {start}
         {pending > 0 && isLive ? (
           <Segmented
@@ -269,7 +294,7 @@ function Preview({
             ]}
           />
         ) : (
-          <span className="px-2 font-medium">{isLive ? "Live" : "Draft"}</span>
+          <span className="px-1.5 font-semibold">{isLive ? "Live" : "Draft"}</span>
         )}
         <ReconnectingNote workspace={workspace} />
         <div className="ml-auto flex items-center gap-2">
@@ -279,16 +304,16 @@ function Preview({
               value={narrow ? "phone" : "desktop"}
               onChange={(size) => setNarrow(size === "phone")}
               options={[
-                { value: "desktop", label: <Monitor size={17} aria-hidden />, name: "Desktop size" },
-                { value: "phone", label: <Smartphone size={17} aria-hidden />, name: "Phone size" },
+                { value: "desktop", label: <Monitor size={14} aria-hidden />, name: "Desktop size" },
+                { value: "phone", label: <Smartphone size={14} aria-hidden />, name: "Phone size" },
               ]}
             />
           )}
-          <ShareMenu compact={phone} />
-          {pending > 0 && (
+          {screens.length > 0 && <ShareMenu compact={phone} />}
+          {pending > 0 && (screens.length > 0 || !working) && (
             <Button kind={working ? "plain" : "primary"} size="s" onClick={() => setReviewing(true)}>
               {phone ? "Review" : "Review and apply"}
-              <span className="tabular-nums opacity-80" title={`${pending} changes`}>
+              <span className="tabular-nums" title={`${pending} changes`}>
                 {pending}
               </span>
             </Button>
@@ -298,7 +323,7 @@ function Preview({
       {target === "draft" && isLive && <DraftNote />}
       <div
         className={cx(
-          "in-panel min-h-0 flex-1 overflow-hidden rounded-panel bg-bg phone:rounded-none",
+          "min-h-0 flex-1 overflow-hidden rounded-panel bg-bg phone:rounded-none",
           narrow && !phone && screens.length > 0 && "mx-auto w-[390px]",
         )}
       >
@@ -318,6 +343,14 @@ function Preview({
             onAsk={(text) => workspace.ask(text)}
             onFix={(text) => workspace.submit({ text, uploads: [] }).catch(sayError)}
             screenOptions={screenOptions}
+            navEnd={
+              !phone && !narrow && progress.working && progress.now ? (
+                <p className="flex gap-1.5 p-2 text-sm text-muted">
+                  <LoaderCircle size={13} className="mt-0.5 shrink-0 animate-spin" aria-hidden />
+                  <span className="line-clamp-3">{progress.now}</span>
+                </p>
+              ) : undefined
+            }
           />
         ) : (
           <Building />
@@ -337,7 +370,7 @@ function DraftNote() {
   const [seen, setSeen] = useState(() => localStorage.getItem("draft-note") === "seen");
   if (seen) return null;
   return (
-    <div className="mb-2 flex items-center justify-between gap-3 rounded-m bg-raised py-1 pr-1 pl-4 text-sm">
+    <div className="mb-2 flex items-center justify-between gap-3 rounded-[10px] bg-raised py-1 pr-1 pl-3.5 text-sm phone:mx-3">
       <p>The draft uses a copy of your records, so you can try anything here.</p>
       <Button
         size="s"

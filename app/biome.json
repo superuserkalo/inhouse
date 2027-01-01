@@ -1,6 +1,8 @@
 {
   "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
-  "files": { "includes": ["**", "!dist", "!public/frame", "!worker-configuration.d.ts", "!.wrangler", "!test-results"] },
+  "files": {
+    "includes": ["**", "!dist", "!public/frame", "!worker-configuration.d.ts", "!.wrangler", "!test-results"]
+  },
   "formatter": { "indentStyle": "space", "indentWidth": 2, "lineWidth": 110 },
   "css": { "parser": { "tailwindDirectives": true } },
   "assist": { "actions": { "source": { "organizeImports": "on" } } }

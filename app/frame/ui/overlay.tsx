@@ -83,13 +83,13 @@ function OpenDialog({
         if (event.target === event.currentTarget) close();
       }}
       className={cx(
-        "m-auto max-h-[calc(100dvh-4rem)] w-full max-w-full overflow-hidden rounded-lg bg-surface p-0 shadow-float max-sm:mb-0 max-sm:max-h-[calc(100dvh-2rem)] max-sm:rounded-b-none",
+        "m-auto max-h-[calc(100dvh-4rem)] w-full max-w-full overflow-hidden on-white rounded-lg bg-float p-0 shadow-float max-sm:mb-0 max-sm:max-h-[calc(100dvh-2rem)] max-sm:rounded-b-none",
         SIZES[size] ?? SIZES.md,
         className,
       )}
     >
       <div className="flex max-h-[inherit] flex-col">
-        <header className="flex items-start justify-between gap-4 px-5 pt-5 pb-2 sm:px-6 sm:pt-6">
+        <header className="flex items-start justify-between gap-4 px-5 pt-5 pb-2">
           <div className="min-w-0">
             {title && (
               <h2 id={titleId} className="break-words">
@@ -98,13 +98,11 @@ function OpenDialog({
             )}
             {description && <p className="mt-1 text-sm text-muted">{description}</p>}
           </div>
-          <Button variant="ghost" icon="x" label="Close" onClick={close} className="-mt-2 -mr-2" />
+          <Button variant="ghost" icon="x" label="Close" onClick={close} className="-mt-1.5 -mr-2" />
         </header>
-        <div className="min-h-0 flex-1 overflow-y-auto px-5 pt-2 pb-6 sm:px-6">{children}</div>
+        <div className="min-h-0 flex-1 overflow-y-auto px-5 pt-2 pb-5">{children}</div>
         {bottom && (
-          <footer className="flex flex-wrap items-center justify-end gap-2 px-5 pb-5 sm:px-6 sm:pb-6">
-            {bottom}
-          </footer>
+          <footer className="flex flex-wrap items-center justify-end gap-2 px-5 pb-5">{bottom}</footer>
         )}
       </div>
     </dialog>,
@@ -170,7 +168,7 @@ export function Floating({ anchor, onClose, children, className, align = "start"
       ref={ref}
       popover="manual"
       className={cx(
-        "fixed inset-auto max-w-[calc(100vw-1rem)] overflow-y-auto rounded-md bg-float p-1.5 text-ink shadow-float",
+        "fixed inset-auto max-w-[calc(100vw-1rem)] overflow-y-auto on-white rounded-md bg-float p-1 text-ink shadow-float",
         className,
       )}
     >
@@ -301,18 +299,18 @@ export function Menu({
           {...shared}
           aria-label={name ?? (iconOnly && typeof label === "string" ? label : undefined)}
           className={cx(
-            "inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-sm font-medium transition-colors",
-            size === "sm" ? "hit min-h-8 text-sm" : "control",
-            iconOnly ? (size === "sm" ? "w-8" : "w-10 max-sm:w-11") : "px-3.5",
+            "inline-flex select-none items-center justify-center gap-1.5 whitespace-nowrap rounded-sm font-medium transition-colors",
+            size === "sm" ? "hit min-h-8 text-sm sm:min-h-7" : "control",
+            iconOnly ? (size === "sm" ? "w-8 sm:w-7" : "w-9 max-sm:w-11") : "px-3",
             MENU_LOOK[variant] ?? MENU_LOOK.secondary,
             className,
           )}
         >
-          {iconNode(icon ?? (iconOnly ? "ellipsis" : undefined), 17)}
+          {iconNode(icon ?? (iconOnly ? "ellipsis" : undefined), 15)}
           {!iconOnly && (
             <>
               {label}
-              <Icon name="chevron-down" size={15} className="-mr-1 text-muted" />
+              <Icon name="chevron-down" size={13} className="-mr-0.5 opacity-65" />
             </>
           )}
         </button>
@@ -347,11 +345,11 @@ export function Menu({
                   item.danger && "text-danger",
                 )}
               >
-                {iconNode(item.icon, 17)}
+                {iconNode(item.icon, 15)}
                 <span className="min-w-0 flex-1 truncate">{item.label}</span>
                 {hasChecks && (
-                  <span className="w-4.5 text-accent-text">
-                    {item.checked && <Icon name="check" size={17} />}
+                  <span className="w-4 text-accent-text">
+                    {item.checked && <Icon name="check" size={15} />}
                   </span>
                 )}
               </button>
@@ -365,7 +363,7 @@ export function Menu({
 
 const MENU_LOOK: Record<string, string> = {
   primary: "bg-accent text-accent-ink",
-  secondary: "bg-raised hover:bg-[color-mix(in_oklab,var(--raised),var(--ink)_7%)]",
+  secondary: "bg-surface hover:bg-raised",
   ghost: "hover:bg-hover",
   danger: "bg-danger-soft text-danger",
 };
@@ -466,8 +464,8 @@ export function Toaster() {
           <div
             key={t.id}
             className={cx(
-              "flex items-center gap-2 rounded-md py-2 pr-2 pl-4 shadow-float",
-              t.tone === "danger" ? "bg-danger-soft text-danger" : "bg-ink text-bg",
+              "flex items-center gap-1 rounded-md py-1 pr-1 pl-3.5 shadow-float",
+              t.tone === "danger" ? "bg-danger-soft text-danger" : "bg-accent text-accent-ink",
             )}
           >
             <span className="min-w-0 max-w-md break-words font-medium">{t.text}</span>
@@ -518,7 +516,7 @@ export function Tabs({ items, tabs, value, onChange, className, ...rest }: TabsP
   if (!active) return null;
   const hasContent = all.some((t) => t.content !== undefined);
   return (
-    <div {...dom(rest)} className={cx("flex min-w-0 flex-col gap-5", className)}>
+    <div {...dom(rest)} className={cx("flex min-w-0 flex-col gap-3", className)}>
       <div
         role="tablist"
         className="-m-1 flex gap-1 overflow-x-auto p-1 [scrollbar-width:none]"
@@ -542,12 +540,12 @@ export function Tabs({ items, tabs, value, onChange, className, ...rest }: TabsP
             tabIndex={tab === active ? 0 : -1}
             onClick={() => choose(tab.id)}
             className={cx(
-              "control inline-flex items-center gap-2 whitespace-nowrap rounded-sm px-3.5 font-medium transition-colors",
-              tab === active ? "bg-accent-soft text-accent-text" : "text-muted hover:bg-hover hover:text-ink",
+              "control inline-flex items-center gap-2 whitespace-nowrap rounded-sm px-3 font-medium transition-colors",
+              tab === active ? "bg-accent-soft text-ink" : "text-muted hover:bg-hover hover:text-ink",
             )}
           >
             {tab.label}
-            {tab.count !== undefined && <span className="text-sm tabular-nums opacity-75">{tab.count}</span>}
+            {tab.count !== undefined && <span className="text-sm tabular-nums">{tab.count}</span>}
           </button>
         ))}
       </div>

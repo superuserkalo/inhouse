@@ -15,7 +15,7 @@ import {
 } from "../schema.ts";
 import { updateRow, useList, useReport } from "../store.ts";
 import { type Common, cx, dom } from "../ui/base.tsx";
-import { Badge, Button, Loading, Problem } from "../ui/layout.tsx";
+import { Badge, Button, Loading, Problem, toneClass } from "../ui/layout.tsx";
 import { Menu } from "../ui/overlay.tsx";
 import { useCellText } from "./cells.tsx";
 import { RecordDialog } from "./record-form.tsx";
@@ -213,17 +213,22 @@ function ReadyBoard({
     const facts = shown.filter((d) => d !== amount && !badges.includes(d));
     return (
       <>
-        <span className="line-clamp-2 pr-8 font-medium leading-snug">{title(row)}</span>
+        <span className="line-clamp-2 pr-6 font-semibold leading-snug">{title(row)}</span>
         {(facts.length > 0 || amount) && (
-          <span className="mt-1 flex items-end justify-between gap-3 text-sm">
-            <span className="min-w-0 text-muted">
-              {facts.map((d) => (
-                <span key={d.field.id} className="block truncate">
-                  {d.value}
-                </span>
-              ))}
-            </span>
-            {amount && <span className="font-medium tabular-nums">{amount.value}</span>}
+          <span className="mt-0.5 grid grid-cols-[1fr_auto] gap-x-3 text-sm">
+            {facts.map((d, index) => (
+              <span
+                key={d.field.id}
+                className={cx("truncate", !(amount && index === facts.length - 1) && "col-span-2")}
+              >
+                {d.value}
+              </span>
+            ))}
+            {amount && (
+              <span className={cx("font-semibold tabular-nums", !facts.length && "col-start-2")}>
+                {amount.value}
+              </span>
+            )}
           </span>
         )}
         {badges.length > 0 && (
@@ -241,7 +246,7 @@ function ReadyBoard({
     <div {...dom(rest)} className={cx("min-w-0", className)}>
       <div
         ref={board}
-        className="bleed flex snap-x items-start gap-3 overflow-x-auto pt-1 pb-4 max-sm:snap-mandatory"
+        className="bleed flex snap-x items-start gap-2 overflow-x-auto pt-0.5 pb-3 max-sm:snap-mandatory"
       >
         {columns.map((column) => {
           const cards = rows.filter((r) => columnOf(r) === column);
@@ -253,24 +258,19 @@ function ReadyBoard({
               data-column={column}
               aria-label={nameOf(column)}
               className={cx(
-                "flex w-[17.5rem] shrink-0 snap-start flex-col gap-2 rounded-md p-2 transition-colors sm:min-w-52 sm:flex-1 sm:basis-52",
-                target ? "bg-accent-soft" : "bg-[var(--well)]",
+                "flex w-[17.5rem] shrink-0 snap-start flex-col gap-1.5 rounded-md transition-colors sm:min-w-44 sm:flex-1 sm:basis-44",
+                column ? toneClass(undefined, column) : "tone-neutral",
+                target && "bg-accent-soft",
               )}
             >
-              <header className="flex min-h-9 items-center gap-2 pl-1.5">
-                {column ? (
-                  <Badge>{column}</Badge>
-                ) : (
-                  <span className="text-sm font-medium">{nameOf(column)}</span>
-                )}
-                <span className="text-sm text-muted tabular-nums">{cards.length}</span>
-                {sum && total ? (
-                  <span className="ml-auto pr-1.5 text-sm text-muted tabular-nums">
-                    {money(total, { decimals: 0 })}
-                  </span>
-                ) : null}
+              <header className="is-solid flex min-h-14 items-end justify-between gap-2 rounded-sm px-3 py-2">
+                <span className="min-w-0">
+                  <span className="block truncate font-semibold">{nameOf(column)}</span>
+                  {sum && <span className="block text-sm tabular-nums">{money(total, { decimals: 0 })}</span>}
+                </span>
+                <span className="font-display text-2xl font-bold tabular-nums">{cards.length}</span>
               </header>
-              <ul className="flex flex-col gap-2">
+              <ul className="flex flex-col gap-1.5">
                 {cards.slice(0, all.has(column) ? undefined : FEW).map((row) => (
                   <li
                     key={row.id}
@@ -289,12 +289,12 @@ function ReadyBoard({
                         if (to !== undefined) move(row, to, true);
                       }}
                       aria-keyshortcuts={mayEdit ? "Shift+ArrowLeft Shift+ArrowRight" : undefined}
-                      className="block w-full rounded-sm bg-[var(--card)] p-3 text-left transition-colors hover:bg-[color-mix(in_oklab,var(--ink)_4%,var(--card))]"
+                      className="is-quiet block w-full rounded-sm px-3 py-2 text-left transition-colors"
                     >
                       {inside(row)}
                     </button>
                     {mayEdit && (
-                      <div className="absolute top-1.5 right-1.5">
+                      <div className="absolute top-0.5 right-0.5">
                         <Menu
                           iconOnly
                           size="sm"
@@ -302,7 +302,7 @@ function ReadyBoard({
                           align="end"
                           icon="arrow-left-right"
                           label={`Move ${title(row)}`}
-                          className="text-muted"
+                          className="opacity-70"
                           items={options.map((option) => ({
                             label: <Badge>{option}</Badge>,
                             checked: option === column,
@@ -319,7 +319,7 @@ function ReadyBoard({
                   size="sm"
                   variant="ghost"
                   onClick={() => setAll(new Set([...all, column]))}
-                  className="min-h-10! text-muted!"
+                  className="text-muted!"
                 >
                   Show {cards.length - FEW} more
                 </Button>
@@ -331,7 +331,7 @@ function ReadyBoard({
                   icon="plus"
                   label={`Add ${table.singular.toLowerCase()} to ${nameOf(column)}`}
                   onClick={() => setDialog({ status: column })}
-                  className="min-h-10! justify-start! text-muted!"
+                  className="justify-start! text-muted!"
                 >
                   Add {table.singular.toLowerCase()}
                 </Button>
@@ -346,7 +346,7 @@ function ReadyBoard({
       {drag && (
         <div
           aria-hidden="true"
-          className="pointer-events-none fixed z-10 rotate-1 rounded-sm bg-float p-3 shadow-float"
+          className="pointer-events-none is-quiet fixed z-10 rotate-1 rounded-sm px-3 py-2 shadow-float"
           style={{ left: drag.x - drag.offsetX, top: drag.y - drag.offsetY, width: drag.width }}
         >
           {inside(drag.row)}

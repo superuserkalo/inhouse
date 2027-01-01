@@ -55,8 +55,8 @@ function ToastView({ toast }: { toast: Toast }) {
     <div
       role={toast.failed ? "alert" : undefined}
       className={cx(
-        "pointer-events-auto flex min-h-12 items-center gap-3 rounded-m py-1.5 pr-1.5 pl-4 shadow-float",
-        toast.failed ? "bg-danger-soft text-danger" : "bg-ink text-bg",
+        "pointer-events-auto flex min-h-10 items-center gap-2 rounded-[10px] py-1 pr-1 pl-3.5 shadow-float",
+        toast.failed ? "bg-danger-soft text-danger" : "bg-accent text-accent-ink",
       )}
     >
       <span className="flex-1">{toast.text}</span>
@@ -65,9 +65,9 @@ function ToastView({ toast }: { toast: Toast }) {
         type="button"
         aria-label="Dismiss"
         onClick={() => remove(toast.id)}
-        className="grid size-9 place-items-center rounded-small opacity-70 hover:opacity-100 focus-visible:outline-current phone:size-11"
+        className="grid size-8 place-items-center rounded-small opacity-70 hover:opacity-100 focus-visible:outline-current phone:size-11"
       >
-        <X size={16} aria-hidden />
+        <X size={14} aria-hidden />
       </button>
     </div>
   );

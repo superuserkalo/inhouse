@@ -11,7 +11,8 @@ const EXAMPLES: Record<string, string> = {
   repairs: "Repairs",
   workshop: "Workshop",
   bookings: "Bookings",
-  overview: "Overview",
+  week: "This week",
+  overview: "Today",
   quote: "Quote",
   customer: "Amelia Hart",
   enquiry: "Ask about a repair",
@@ -234,6 +235,35 @@ test("adds a booking on the chosen day of the calendar", async ({ page }) => {
   await dialog.getByRole("button", { name: "Add booking" }).click();
   await expect(dialog).toBeHidden();
   expect((await rows(page, "bookings")).length).toBe(before + 1);
+});
+
+test("plans a booking for a person on a day", async ({ page }) => {
+  const frame = await open(page, "week");
+  const before = (await rows(page, "bookings")).length;
+  await frame
+    .getByRole("button", { name: /^Add booking on .*, Priya$/ })
+    .first()
+    .click();
+  const dialog = frame.getByRole("dialog");
+  await expect(dialog.getByLabel("Mechanic")).toHaveValue("Priya");
+  await dialog.getByRole("combobox", { name: "Customer" }).fill("noor");
+  await page.keyboard.press("Enter");
+  await dialog.getByRole("button", { name: "Add booking" }).click();
+  await expect(dialog).toBeHidden();
+  expect((await rows(page, "bookings")).length).toBe(before + 1);
+  await frame.getByRole("button", { name: /^Brake pads/ }).click();
+  await expect(dialog.getByLabel("In stock")).toHaveValue("6");
+});
+
+test("a phone number and an email address are handed to the page", async ({ page }) => {
+  const frame = await open(page, "customer");
+  await frame.getByRole("link", { name: "020 7946 0112" }).click();
+  await frame.getByRole("link", { name: "amelia.hart@example.com" }).click();
+  const opened = await page.evaluate(() => window.harness.log.filter((m) => m.type === "open"));
+  expect(opened).toEqual([
+    { type: "open", href: "tel:02079460112" },
+    { type: "open", href: "mailto:amelia.hart@example.com" },
+  ]);
 });
 
 test("a visitor can send the public form and nothing else", async ({ page }) => {

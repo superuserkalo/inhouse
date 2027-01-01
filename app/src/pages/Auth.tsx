@@ -3,26 +3,46 @@ import { type FormEvent, type ReactNode, useEffect, useState } from "react";
 import { account, errorText, get, meStore } from "../lib/api.ts";
 import { Link, navigate } from "../lib/router.tsx";
 import { useStore } from "../lib/store.ts";
-import { Wordmark } from "../ui/Brand.tsx";
 import { Button } from "../ui/Button.tsx";
 import { TextField } from "../ui/Field.tsx";
+import { Ground } from "./Ground.tsx";
 import { Message } from "./Message.tsx";
 
 const MIN_PASSWORD = 10;
+const PROMISE =
+  "Tell Inhouse how your business works, or drop in the spreadsheet it runs on, and get an app built for exactly that.";
 
-function Page({ title, text, children }: { title: string; text?: ReactNode; children: ReactNode }) {
+/** One thing to do in a white box, next to a headline that says what it is for. */
+function Page({
+  title,
+  headline = title,
+  text,
+  children,
+}: {
+  title: string;
+  headline?: ReactNode;
+  text?: ReactNode;
+  children: ReactNode;
+}) {
   useEffect(() => {
     document.title = `${title} – Inhouse`;
   }, [title]);
   return (
-    <main className="grid min-h-full grid-rows-[auto_1fr] px-6 py-6">
-      <Wordmark className="text-2xl" />
-      <div className="mx-auto w-full max-w-sm self-center pb-24 phone:self-start phone:pt-14">
-        <h1 className="text-3xl font-semibold tracking-tight">{title}</h1>
-        {text && <p className="mt-2 text-muted">{text}</p>}
-        <div className="mt-8 grid gap-6">{children}</div>
+    <Ground>
+      <div className="grid grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] items-center gap-x-12 gap-y-8 phone:grid-cols-1">
+        <div className="max-w-xl">
+          <h1 className="font-display text-4xl">{headline}</h1>
+          {text && <p className="mt-4 max-w-md text-lg">{text}</p>}
+        </div>
+        <section
+          aria-label={title}
+          className="brand grid w-full max-w-md gap-5 rounded-[20px] bg-card p-8 text-ink shadow-float phone:p-5"
+        >
+          {headline !== title && <h2 className="font-display text-xl">{title}</h2>}
+          {children}
+        </section>
       </div>
-    </main>
+    </Ground>
   );
 }
 
@@ -46,13 +66,13 @@ function useSubmit(work: () => Promise<unknown>) {
 
 function Problem({ text }: { text: string }) {
   return (
-    <p role="alert" className={text ? "rounded-m bg-danger-soft px-3 py-2.5 text-danger" : "hidden"}>
+    <p role="alert" className={text ? "rounded-m bg-danger-soft px-3 py-2 text-danger" : "hidden"}>
       {text}
     </p>
   );
 }
 
-const textLink = "font-medium text-ink underline underline-offset-2";
+const textLink = "font-semibold text-accent-text underline underline-offset-2";
 
 function DemoButton() {
   const demo = useSubmit(async () => {
@@ -82,9 +102,19 @@ export function LoginPage({ next }: { next?: string }) {
   });
 
   return (
-    <Page title="Sign in">
+    <Page
+      title="Sign in"
+      headline={
+        <>
+          Software for
+          <br />
+          your business
+        </>
+      }
+      text={PROMISE}
+    >
       {me?.demo && <DemoButton />}
-      <form onSubmit={submit} className="grid gap-4">
+      <form onSubmit={submit} className="grid gap-3.5">
         <Email value={email} onChange={setEmail} />
         <Password value={password} onChange={setPassword} />
         <Problem text={error} />
@@ -113,11 +143,18 @@ export function SignupPage() {
   const first = me?.signups === "first";
   return (
     <Page
-      title={first ? "Set up Inhouse" : "Create your account"}
+      title="Create your account"
+      headline={
+        <>
+          {first ? "Set up" : "Software for"}
+          <br />
+          {first ? "Inhouse" : "your business"}
+        </>
+      }
       text={
         first
           ? "This is the first account, so it will own this installation. You can invite your team later."
-          : undefined
+          : PROMISE
       }
     >
       {me?.demo && <DemoButton />}
@@ -143,7 +180,7 @@ function SignupForm({ invite, quiet, onDone }: { invite?: string; quiet?: boolea
     onDone();
   });
   return (
-    <form onSubmit={submit} className="grid gap-4">
+    <form onSubmit={submit} className="grid gap-3.5">
       <TextField
         label="Your name"
         hint="Your team sees this name."
@@ -278,7 +315,7 @@ function LoginForInvite({ onSignedIn }: { onSignedIn: () => Promise<void> }) {
     await onSignedIn();
   });
   return (
-    <form onSubmit={submit} className="grid gap-4">
+    <form onSubmit={submit} className="grid gap-3.5">
       <Email value={email} onChange={setEmail} />
       <Password value={password} onChange={setPassword} />
       <Problem text={error} />
@@ -297,7 +334,7 @@ export function ResetPage({ token }: { token: string }) {
   });
   return (
     <Page title="Choose a new password" text="You stay signed in on this device afterwards.">
-      <form onSubmit={submit} className="grid gap-4">
+      <form onSubmit={submit} className="grid gap-3.5">
         <Password fresh value={password} onChange={setPassword} />
         <Problem text={error} />
         <Button type="submit" kind="primary" busy={busy}>

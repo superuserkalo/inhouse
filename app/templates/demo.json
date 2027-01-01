@@ -1,1 +1,16 @@
-{"blueprint":{"app":{"name":"Demo","about":"","color":"#0b6e3e","currency":"EUR","locale":"en-GB","timezone":"Europe/Vienna"},"tables":[],"screens":[]},"rows":{},"thread":{"title":"Demo","messages":[]}}
+{
+  "blueprint": {
+    "app": {
+      "name": "Demo",
+      "about": "",
+      "color": "#0b6e3e",
+      "currency": "EUR",
+      "locale": "en-GB",
+      "timezone": "Europe/Vienna"
+    },
+    "tables": [],
+    "screens": []
+  },
+  "rows": {},
+  "thread": { "title": "Demo", "messages": [] }
+}

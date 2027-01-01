@@ -1,3 +1,12 @@
-{ "extends": "./tsconfig.base.json",
-  "compilerOptions": { "composite": true, "noEmit": false, "emitDeclarationOnly": true, "outDir": "node_modules/.tmp/worker", "lib": ["ES2024"], "types": ["./worker-configuration.d.ts", "node"] },
-  "include": ["worker", "shared", "templates/*.json", "worker-configuration.d.ts"] }
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "composite": true,
+    "noEmit": false,
+    "emitDeclarationOnly": true,
+    "outDir": "node_modules/.tmp/worker",
+    "lib": ["ES2024"],
+    "types": ["./worker-configuration.d.ts", "node"]
+  },
+  "include": ["worker", "shared", "templates/*.json", "worker-configuration.d.ts"]
+}

@@ -146,7 +146,7 @@ export function AppPage({ screen }: { screen?: string }) {
         // biome-ignore lint/a11y/noStaticElementInteractions: Escape closes the panel from anywhere inside it
         <div
           onKeyDown={closeOnEscape}
-          className="on-shell w-[400px] shrink-0 pt-3 phone:fixed phone:inset-0 phone:z-10 phone:w-auto"
+          className="w-[340px] shrink-0 bg-wash phone:fixed phone:inset-0 phone:z-10 phone:w-auto"
         >
           <Chat focused actions={<IconButton label="Close the chat" icon={X} onClick={closeChat} />} />
         </div>

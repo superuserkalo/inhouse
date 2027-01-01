@@ -112,7 +112,7 @@ export function Popover({
           first?.focus({ preventScroll: true });
         }}
         className={cx(
-          "in-panel fixed inset-auto m-0 max-h-[calc(100dvh-1rem)] max-w-[calc(100vw-1rem)] overflow-y-auto rounded-m bg-surface p-1.5 text-ink shadow-float dark:bg-raised",
+          "brand fixed inset-auto m-0 max-h-[calc(100dvh-1rem)] max-w-[calc(100vw-1rem)] overflow-y-auto rounded-[10px] bg-card p-1 text-ink shadow-float",
           role === "menu" && "min-w-52",
           className,
         )}
@@ -149,15 +149,15 @@ export function MenuItem({
   onSelect,
 }: ItemProps) {
   const className = cx(
-    "flex min-h-9 w-full items-center gap-2.5 rounded-small px-2.5 py-1.5 text-left text-sm phone:min-h-11 phone:text-base",
+    "flex min-h-7.5 w-full items-center gap-2 rounded-small px-2 py-1 text-left phone:min-h-11",
     danger && "text-danger",
     disabled ? "opacity-50" : "hover-tone",
   );
   const content = (
     <>
-      {start ?? (Icon && <Icon size={16} className={danger ? "" : "text-muted"} aria-hidden />)}
+      {start ?? (Icon && <Icon size={14} className={danger ? "" : "text-muted"} aria-hidden />)}
       <span className="min-w-0 flex-1 truncate">{children}</span>
-      {checked && <Check size={16} aria-hidden />}
+      {checked && <Check size={14} className="text-accent-text" aria-hidden />}
     </>
   );
   const close = useClosePopover();
@@ -184,8 +184,8 @@ export function MenuItem({
 export function MenuGroup({ label, children }: { label?: string; children: ReactNode }) {
   return (
     // biome-ignore lint/a11y/useSemanticElements: a fieldset is for forms
-    <div role="group" aria-label={label} className="not-first:mt-3">
-      {label && <div className="px-2.5 pb-1 text-sm text-muted">{label}</div>}
+    <div role="group" aria-label={label} className="not-first:mt-2">
+      {label && <div className="px-2 pt-1 pb-1 text-sm text-muted">{label}</div>}
       {children}
     </div>
   );

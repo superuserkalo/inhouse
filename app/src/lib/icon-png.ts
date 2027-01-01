@@ -8,7 +8,7 @@ function draw(app: AppInfo, size: number) {
   pen.fillStyle = app.color;
   pen.fillRect(0, 0, size, size);
   pen.fillStyle = inkOn(app.color);
-  pen.font = `700 ${size * 0.4}px "Schibsted Grotesk Variable", sans-serif`;
+  pen.font = `700 ${size * 0.4}px "Inter Variable", sans-serif`;
   pen.textAlign = "center";
   pen.textBaseline = "alphabetic";
   const text = initials(app.name);
@@ -19,6 +19,6 @@ function draw(app: AppInfo, size: number) {
 
 /** Icons for the installed app: the initials on the business colour, filled to the edge for masking. */
 export async function drawIcons(app: AppInfo) {
-  await document.fonts.load('700 77px "Schibsted Grotesk Variable"');
+  await document.fonts.load('700 77px "Inter Variable"');
   return { png192: draw(app, 192), png512: draw(app, 512) };
 }

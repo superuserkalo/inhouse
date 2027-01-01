@@ -20,21 +20,21 @@ export function IconPicker({ value, onChange }: { value: string; onChange: (icon
 
   return (
     <fieldset className="grid gap-1.5">
-      <legend className="mb-1.5 text-sm font-medium">Icon</legend>
+      <legend className="mb-1 text-sm font-medium">Icon</legend>
       <input
         type="search"
         aria-label="Search icons"
         placeholder="Search icons, for example truck"
         value={search}
         onChange={(event) => setSearch(event.target.value)}
-        className={cx(inputLook, "h-10 phone:h-11")}
+        className={cx(inputLook, "h-8 phone:h-11")}
       />
-      <div className="grid max-h-44 grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))] gap-1 overflow-y-auto p-1">
+      <div className="grid max-h-44 grid-cols-[repeat(auto-fill,minmax(2.25rem,1fr))] gap-1 overflow-y-auto p-1">
         {found.map((name) => (
           <label
             key={name}
             title={name.replaceAll("-", " ")}
-            className="hover-tone relative grid h-11 place-items-center rounded-m has-checked:bg-accent has-checked:text-accent-ink has-focus-visible:outline-2 has-focus-visible:outline-ink"
+            className="hover-tone relative grid h-9 phone:h-11 place-items-center rounded-m has-checked:bg-accent has-checked:text-accent-ink has-focus-visible:outline-2 has-focus-visible:outline-accent-text"
           >
             <input
               type="radio"
@@ -45,7 +45,7 @@ export function IconPicker({ value, onChange }: { value: string; onChange: (icon
               aria-label={name.replaceAll("-", " ")}
               className="absolute inset-0 cursor-pointer opacity-0"
             />
-            <NamedIcon name={name} size={20} />
+            <NamedIcon name={name} size={17} />
           </label>
         ))}
       </div>

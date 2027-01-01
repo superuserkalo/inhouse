@@ -131,7 +131,7 @@ export function Form({
         ref={form}
         noValidate
         onSubmit={submit}
-        className={cx("flex flex-col gap-5", className)}
+        className={cx("flex flex-col gap-3.5", className)}
       >
         {children}
         {failure && <Notice tone="danger" title={failure} />}
@@ -244,7 +244,7 @@ export function FieldFrame({ props, error, children }: FrameProps) {
   const id = props.id ?? own;
   const note = error || props.hint;
   return (
-    <div className={cx("flex min-w-0 flex-col gap-1.5", props.className)} style={props.style}>
+    <div className={cx("flex min-w-0 flex-col gap-1", props.className)} style={props.style}>
       {props.label && (
         <label htmlFor={id} className={props.hideLabel ? "sr-only" : "text-sm font-medium"}>
           {props.label}
@@ -355,7 +355,7 @@ export function NumberInput(props: NumberInputProps) {
       {(ids) => (
         <div className="relative">
           {props.prefix && (
-            <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-muted">
+            <span className="pointer-events-none absolute inset-y-0 left-2.5 flex items-center text-muted">
               {props.prefix}
             </span>
           )}
@@ -389,12 +389,12 @@ export function NumberInput(props: NumberInputProps) {
             }}
             className="field tabular-nums"
             style={{
-              paddingLeft: props.prefix ? `${1.35 + String(props.prefix).length * 0.55}rem` : undefined,
-              paddingRight: props.unit ? `${1.35 + String(props.unit).length * 0.5}rem` : undefined,
+              paddingLeft: props.prefix ? `${0.95 + String(props.prefix).length * 0.55}rem` : undefined,
+              paddingRight: props.unit ? `${1.1 + String(props.unit).length * 0.5}rem` : undefined,
             }}
           />
           {props.unit && (
-            <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-muted">
+            <span className="pointer-events-none absolute inset-y-0 right-2.5 flex items-center text-muted">
               {props.unit}
             </span>
           )}
@@ -508,8 +508,8 @@ export function Select(props: SelectProps) {
           </select>
           <Icon
             name="chevron-down"
-            size={16}
-            className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-muted"
+            size={14}
+            className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 text-muted"
           />
         </div>
       )}
@@ -530,13 +530,13 @@ export function Choice(props: SelectProps) {
       aria-describedby={note ? `${group}note` : undefined}
     >
       {props.label && (
-        <legend className={props.hideLabel ? "sr-only" : "mb-1.5 text-sm font-medium"}>{props.label}</legend>
+        <legend className={props.hideLabel ? "sr-only" : "mb-1 text-sm font-medium"}>{props.label}</legend>
       )}
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-1.5">
         {options.map((o) => (
           <label
             key={String(o.value)}
-            className="control inline-flex cursor-pointer select-none items-center rounded-sm bg-raised px-3.5 transition-colors hover:bg-[color-mix(in_oklab,var(--raised),var(--ink)_6%)] has-checked:bg-accent has-checked:font-medium has-checked:text-accent-ink has-focus-visible:outline-2 has-focus-visible:outline-accent-text has-focus-visible:outline-offset-2"
+            className="control inline-flex cursor-pointer select-none items-center rounded-sm bg-[var(--field)] px-3 transition-colors hover:bg-raised has-checked:bg-accent has-checked:font-medium has-checked:text-accent-ink has-focus-visible:outline-2 has-focus-visible:outline-accent-text has-focus-visible:outline-offset-2"
           >
             <input
               type="radio"
@@ -568,7 +568,7 @@ export function Checkbox(props: Control<boolean> & { checked?: boolean; children
   const text = props.label ?? props.children;
   return (
     <div className={cx("min-w-0", props.className)} style={props.style}>
-      <label htmlFor={id} className="inline-flex min-h-10 cursor-pointer items-center gap-3 max-sm:min-h-11">
+      <label htmlFor={id} className="control inline-flex cursor-pointer items-center gap-2.5">
         <input
           id={id}
           type="checkbox"
@@ -583,7 +583,7 @@ export function Checkbox(props: Control<boolean> & { checked?: boolean; children
         {text && !props.hideLabel && <span>{text}</span>}
       </label>
       {note && (
-        <p id={`${id}-note`} className={cx("ml-8 text-sm", error ? "text-danger" : "text-muted")}>
+        <p id={`${id}-note`} className={cx("ml-7 text-sm", error ? "text-danger" : "text-muted")}>
           {note}
         </p>
       )}
@@ -597,8 +597,8 @@ export function SearchInput(props: Control<string>) {
     <div className={cx("relative min-w-0", props.className)} style={props.style}>
       <Icon
         name="search"
-        size={17}
-        className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted"
+        size={14}
+        className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-muted"
       />
       <input
         {...dom(props)}
@@ -607,7 +607,7 @@ export function SearchInput(props: Control<string>) {
         placeholder={props.placeholder ?? "Search"}
         value={value ?? ""}
         onChange={(e) => change(e.target.value)}
-        className="field pl-9.5! [&::-webkit-search-cancel-button]:hidden"
+        className="field pl-8! [&::-webkit-search-cancel-button]:hidden"
       />
     </div>
   );

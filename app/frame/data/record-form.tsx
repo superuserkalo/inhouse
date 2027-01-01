@@ -442,9 +442,9 @@ function Editor({
       ref={form}
       noValidate
       onSubmit={submit}
-      className={cx("flex flex-col gap-6", className)}
+      className={cx("flex flex-col gap-4", className)}
     >
-      <div className="grid grid-cols-1 gap-x-4 gap-y-5 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-x-3.5 gap-y-3.5 sm:grid-cols-2">
         {fields.map((field) => (
           <div
             key={field.id}
@@ -467,7 +467,7 @@ function Editor({
       <div
         className={cx(
           "flex flex-wrap items-center gap-2",
-          inDialog && "sticky -bottom-6 -mb-6 justify-end bg-surface pt-3 pb-5 sm:pb-6",
+          inDialog && "sticky -bottom-5 -mb-5 justify-end bg-float pt-2 pb-5",
         )}
       >
         {row && remove && (
@@ -607,13 +607,13 @@ export function RecordDetails({
   if (failed) return <Problem error={failed} retry={reload} />;
   if (!row) return <Notice tone="warning" title={`This ${table.singular.toLowerCase()} no longer exists.`} />;
   return (
-    <dl {...dom(rest)} className={cx("grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2", className)}>
+    <dl {...dom(rest)} className={cx("grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2", className)}>
       {fields.map((field) => {
         const shown = text(field, row);
         return (
           <div key={field.id} className={cx("min-w-0", field.type === "longtext" && "sm:col-span-2")}>
             <dt className="text-sm text-muted">{field.name}</dt>
-            <dd className="mt-0.5 whitespace-pre-wrap break-words">
+            <dd className="whitespace-pre-wrap break-words">
               {shown ? (
                 <CellValue field={field} row={row} text={shown} />
               ) : (

@@ -27,6 +27,8 @@ interface Props {
   placeholder: string;
   sendLabel?: ReactNode;
   tall?: boolean;
+  /** Next to the attach button. */
+  start?: ReactNode;
   inputRef?: Ref<HTMLTextAreaElement>;
 }
 
@@ -43,6 +45,7 @@ export function Composer({
   placeholder,
   sendLabel,
   tall,
+  start,
   inputRef,
 }: Props) {
   const picker = useRef<HTMLInputElement>(null);
@@ -115,7 +118,10 @@ export function Composer({
         onDragLeave={() => setOver(false)}
         onDrop={drop}
         className={cx(
-          "rounded-panel bg-surface has-[textarea:focus-visible]:outline-2 has-[textarea:focus-visible]:outline-ink",
+          "bg-card text-ink has-[textarea:focus-visible]:outline-2",
+          tall
+            ? "rounded-[20px] shadow-float has-[textarea:focus-visible]:outline-[var(--on-ground)]"
+            : "rounded-[18px] shadow-[0_1px_6px_oklch(from_var(--brand)_0.3_min(c,0.05)_h/0.1)] has-[textarea:focus-visible]:outline-accent-text",
           over && "bg-accent-soft",
         )}
       >
@@ -124,9 +130,9 @@ export function Composer({
             {draft.uploads.map((upload) => (
               <li
                 key={upload.name}
-                className="flex max-w-full items-center gap-2 rounded-m bg-raised py-1 pr-1 pl-3 text-sm"
+                className="flex max-w-full items-center gap-2 rounded-m bg-surface py-0.5 pr-0.5 pl-2.5 text-sm dark:bg-raised"
               >
-                <FileSpreadsheet size={16} className="shrink-0 text-muted" aria-hidden />
+                <FileSpreadsheet size={14} className="shrink-0 text-accent-text" aria-hidden />
                 <span className="truncate font-medium">{upload.name}</span>
                 <span className="shrink-0 text-muted">{count(upload.rows.length, "row")}</span>
                 <button
@@ -135,9 +141,9 @@ export function Composer({
                   onClick={() =>
                     onDraft((now) => ({ ...now, uploads: now.uploads.filter((other) => other !== upload) }))
                   }
-                  className="hover-tone grid size-7 shrink-0 place-items-center rounded-small phone:size-11"
+                  className="hover-tone grid size-6 shrink-0 place-items-center rounded-small phone:size-11"
                 >
-                  <X size={15} aria-hidden />
+                  <X size={13} aria-hidden />
                 </button>
               </li>
             ))}
@@ -148,16 +154,16 @@ export function Composer({
           aria-label={label}
           placeholder={placeholder}
           value={draft.text}
-          rows={tall ? 4 : 2}
+          rows={tall ? 4 : 1}
           onChange={({ target }) => onDraft((now) => ({ ...now, text: target.value }))}
           onKeyDown={key}
           onPaste={paste}
           className={cx(
             "field-sizing-content block w-full resize-none bg-transparent outline-none",
-            tall ? "max-h-80 min-h-32 px-5 pt-5 pb-2 text-lg" : "max-h-60 min-h-16 px-4 pt-3.5 pb-1",
+            tall ? "max-h-80 min-h-36 px-5 pt-5 pb-2 text-lg" : "max-h-60 px-3.5 pt-3 pb-1",
           )}
         />
-        <div className={cx("flex items-center justify-between gap-2", tall ? "p-3" : "p-2")}>
+        <div className={cx("flex items-center justify-between gap-2", tall ? "p-3" : "p-1.5")}>
           <input
             ref={picker}
             type="file"
@@ -170,29 +176,32 @@ export function Composer({
               if (files.length) void attach(() => readFiles(files));
             }}
           />
-          <button
-            type="button"
-            aria-label="Attach a spreadsheet"
-            title="Attach a spreadsheet"
-            onClick={() => picker.current?.click()}
-            className="hover-tone flex h-9 items-center gap-2 rounded-m px-2.5 text-sm text-muted hover:text-ink phone:h-11"
-          >
-            {reading ? (
-              <LoaderCircle size={18} className="animate-spin" aria-hidden />
-            ) : (
-              <Paperclip size={18} aria-hidden />
-            )}
-            {tall && "Add a spreadsheet"}
-          </button>
+          <div className="flex min-w-0 items-center">
+            <button
+              type="button"
+              aria-label="Attach a spreadsheet"
+              title="Attach a spreadsheet"
+              onClick={() => picker.current?.click()}
+              className="hover-tone flex h-7 shrink-0 items-center gap-1.5 rounded-full px-2 text-muted hover:text-ink phone:h-11 phone:px-3"
+            >
+              {reading ? (
+                <LoaderCircle size={15} className="animate-spin" aria-hidden />
+              ) : (
+                <Paperclip size={15} aria-hidden />
+              )}
+              {tall && "Add a spreadsheet"}
+            </button>
+            {start}
+          </div>
           {running && onStop ? (
             <button
               type="button"
               aria-label="Stop"
               title="Stop"
               onClick={onStop}
-              className="grid size-9 place-items-center rounded-m bg-raised text-ink phone:size-11"
+              className="grid size-7 place-items-center rounded-full bg-raised text-ink phone:size-10"
             >
-              <Square size={14} fill="currentColor" aria-hidden />
+              <Square size={11} fill="currentColor" aria-hidden />
             </button>
           ) : (
             <button
@@ -202,22 +211,22 @@ export function Composer({
               disabled={blocked}
               onClick={send}
               className={cx(
-                "flex h-9 items-center justify-center gap-2 rounded-m font-medium disabled:bg-raised disabled:text-muted phone:h-11",
-                sendLabel ? "px-4" : "w-9 phone:w-11",
+                "flex shrink-0 items-center justify-center gap-1.5 font-semibold disabled:bg-raised disabled:text-muted",
+                sendLabel ? "h-9 rounded-[10px] px-4 phone:h-11" : "size-7 rounded-full phone:size-10",
                 "bg-accent text-accent-ink",
               )}
             >
               {sendLabel}
               {sending ? (
-                <LoaderCircle size={18} className="animate-spin" aria-hidden />
+                <LoaderCircle size={15} className="animate-spin" aria-hidden />
               ) : (
-                <ArrowUp size={18} aria-hidden />
+                <ArrowUp size={15} strokeWidth={2.4} aria-hidden />
               )}
             </button>
           )}
         </div>
       </div>
-      <p aria-live="polite" className={cx("px-2 text-sm text-muted", note && "pt-2")}>
+      <p aria-live="polite" className={cx("px-3 text-sm text-muted", note && "pt-2")}>
         {note}
       </p>
     </div>

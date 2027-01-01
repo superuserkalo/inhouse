@@ -148,7 +148,7 @@ function RoutineDialog({ routine, onClose }: { routine: Input; onClose: () => vo
         </>
       }
     >
-      <form id="routine" onSubmit={save} className="grid gap-5">
+      <form id="routine" onSubmit={save} className="grid gap-4">
         <TextField
           label="Name"
           required

@@ -8,7 +8,7 @@ import {
 import { cx } from "./cx.ts";
 
 export const inputLook =
-  "w-full rounded-m bg-raised px-3 text-ink aria-invalid:bg-danger-soft disabled:opacity-60 focus-visible:outline-offset-0";
+  "w-full rounded-m bg-surface px-2.5 text-ink enabled:hover:bg-raised dark:bg-raised aria-invalid:bg-danger-soft disabled:opacity-60 focus-visible:outline-offset-0";
 
 interface Around {
   label: string;
@@ -26,7 +26,7 @@ function Labelled({
   children,
 }: Around & { id: string; children: ReactNode }) {
   return (
-    <div className="grid min-w-0 content-start gap-1.5">
+    <div className="grid min-w-0 content-start gap-1">
       <label htmlFor={id} className={hideLabel ? "sr-only" : "text-sm font-medium"}>
         {label}
       </label>
@@ -64,7 +64,7 @@ export function TextField({
         id={id}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy(id, around)}
-        className={cx(inputLook, "h-10 phone:h-11", className)}
+        className={cx(inputLook, "h-8 phone:h-11", className)}
         {...rest}
       />
     </Labelled>
@@ -88,7 +88,7 @@ export function TextArea({
         rows={3}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy(id, around)}
-        className={cx(inputLook, "field-sizing-content max-h-80 min-h-24 resize-none py-2.5", className)}
+        className={cx(inputLook, "field-sizing-content max-h-80 min-h-20 resize-none py-2", className)}
         {...rest}
       />
     </Labelled>
@@ -111,7 +111,7 @@ export function Select({
       <select
         id={id}
         aria-describedby={describedBy(id, around)}
-        className={cx(inputLook, "select-arrow h-10 appearance-none pr-9 phone:h-11", className)}
+        className={cx(inputLook, "select-arrow h-8 appearance-none pr-8 phone:h-11", className)}
         {...rest}
       >
         {children}
@@ -148,9 +148,9 @@ export function Switch({
         disabled={disabled}
         onClick={() => onChange(!checked)}
         className={cx(
-          "relative h-6 w-10 shrink-0 rounded-full transition-colors disabled:opacity-50",
-          "after:absolute after:top-1 after:left-1 after:size-4 after:rounded-full after:transition-transform",
-          checked ? "bg-accent after:translate-x-4 after:bg-accent-ink" : "bg-muted after:bg-surface",
+          "relative h-5 w-8 shrink-0 rounded-full transition-colors disabled:opacity-50",
+          "after:absolute after:top-1 after:left-1 after:size-3 after:rounded-full after:transition-transform",
+          checked ? "bg-accent after:translate-x-3 after:bg-accent-ink" : "bg-muted after:bg-bg",
         )}
       />
       {!hideLabel && (
@@ -181,13 +181,13 @@ export function Segmented<T extends string>({
 }) {
   const name = useId();
   return (
-    <fieldset className={cx("flex min-w-0 rounded-m bg-raised p-1", className)}>
+    <fieldset className={cx("flex min-w-0 rounded-m bg-raised p-0.5", className)}>
       <legend className="sr-only">{label}</legend>
       {options.map((option) => (
         <label
           key={option.value}
           title={option.name}
-          className="relative flex h-8 flex-1 items-center justify-center rounded-small px-3 text-sm font-medium whitespace-nowrap text-muted hover:text-ink has-checked:bg-surface has-checked:text-ink has-focus-visible:outline-2 has-focus-visible:outline-offset-1 has-focus-visible:outline-ink phone:h-9"
+          className="relative flex h-6 flex-1 items-center justify-center rounded-small px-2.5 text-sm font-medium whitespace-nowrap text-muted hover:text-ink has-checked:bg-card dark:has-checked:bg-accent-soft has-checked:text-ink has-focus-visible:outline-2 has-focus-visible:outline-offset-1 has-focus-visible:outline-accent-text phone:h-10"
         >
           <input
             type="radio"

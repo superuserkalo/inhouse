@@ -63,6 +63,8 @@ export const tables: Table[] = [
         type: "choice",
         options: ["Drop-off", "Bike fitting", "Service while you wait"],
       },
+      { id: "mechanic", name: "Mechanic", type: "choice", options: ["Ines", "Tom", "Priya"] },
+      { id: "hours", name: "Hours", type: "number" },
       { id: "notes", name: "Notes", type: "longtext" },
     ],
   },
@@ -80,9 +82,28 @@ export const tables: Table[] = [
       { id: "message", name: "What is wrong with the bike?", type: "longtext", required: true },
     ],
   },
+  {
+    id: "parts",
+    name: "Parts",
+    singular: "Part",
+    access: "everyone",
+    public: "none",
+    fields: [
+      { id: "name", name: "Name", type: "text", required: true },
+      { id: "stock", name: "In stock", type: "number" },
+      { id: "reorder_at", name: "Reorder at", type: "number" },
+    ],
+  },
 ];
 
 const day = (offset: number) => new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);
+
+/** Every other working hour filled, and nobody works on Sunday. */
+const workday = (i: number) => {
+  let offset = i - 9;
+  if (new Date(Date.now() + offset * 86_400_000).getUTCDay() === 0) offset += 1;
+  return day(offset);
+};
 
 const people =
   "Amelia Hart,Ben Okafor,Carla Mendes,Dev Patel,Elsie Morgan,Farid Haddad,Grace Lindqvist,Hugo Steiner,Isla Byrne,Jonas Weber,Kira Novak,Liam O'Connor,Maya Fischer,Noor Rahman,Oscar Lund,Petra Kovac".split(
@@ -130,7 +151,7 @@ export const seed = (): Record<string, Row[]> => ({
       due: i === 9 ? null : day(i - 2),
       price: i === 5 ? null : pick([45, 118.5, 95, 62, 240, 38], i),
       mechanic: pick(["Ines", "Tom", "Priya", null], i),
-      paid: i % 6 === 3,
+      paid: i % 9 === 3,
       notes: pick(jobs, i),
     })),
     ...make("old", 46, (i) => ({
@@ -144,11 +165,24 @@ export const seed = (): Record<string, Row[]> => ({
       notes: pick(jobs, i + 2),
     })),
   ],
-  bookings: make("b", 34, (i) => ({
+  bookings: make("b", 44, (i) => ({
     customer: `c${((i * 3) % people.length) + 1}`,
-    starts: `${day(Math.round(i * 1.3) - 16)}T${pick(["09:00", "10:30", "13:15", "15:45"], i)}`,
-    service: pick(["Drop-off", "Bike fitting", "Drop-off", "Service while you wait"], i),
+    starts: `${workday(Math.floor(i / 2))}T${pick(["09:00", "10:30", "13:15", "15:45"], i)}`,
+    service: pick(["Drop-off", "Bike fitting", "Drop-off", "Service while you wait", "Drop-off"], i),
+    mechanic: pick(["Ines", "Tom", "Priya", "Tom", "Ines"], i),
+    hours: pick([1.5, 2, 1, 3], i),
     notes: null,
   })),
+  parts: [
+    ["Brake pads, resin", 6, 12],
+    ["Chain, 9 speed", 9, 8],
+    ["Inner tube 700 x 25", 14, 20],
+    ["Handlebar tape", 17, 6],
+    ["Cassette 11 to 32", 22, 5],
+    ["Spokes, 292 mm", 140, 60],
+  ].map(
+    ([name, stock, reorder_at], i) =>
+      ({ id: `p${i + 1}`, created_at: "", updated_at: "", name, stock, reorder_at }) as Row,
+  ),
   enquiries: [],
 });

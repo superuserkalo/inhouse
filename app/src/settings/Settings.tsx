@@ -57,31 +57,33 @@ export function Settings({ tab }: { tab?: string }) {
   const Page = current.page;
 
   return (
-    <div className="on-shell flex h-full phone:flex-col">
-      <div className="flex w-60 shrink-0 flex-col px-3 pt-2 pb-3 phone:w-auto phone:gap-2">
+    <div className="flex h-full bg-wash phone:flex-col">
+      <div className="flex w-52 shrink-0 flex-col p-2 phone:w-auto phone:gap-2 phone:px-3">
         <div className="flex items-center justify-between">
           <Link
             href={`/w/${workspace.id}`}
-            className="hover-tone flex h-10 min-w-0 items-center gap-2 rounded-m px-2 font-semibold phone:h-11"
+            className="hover-tone flex h-8 min-w-0 items-center gap-2 rounded-m px-2 font-semibold phone:h-11"
           >
-            <ArrowLeft size={18} className="shrink-0 text-muted" aria-hidden />
+            <ArrowLeft size={15} className="shrink-0 text-muted" aria-hidden />
             <span className="truncate">{(snapshot.draft ?? snapshot.live).app.name}</span>
           </Link>
           <AccountMenu />
         </div>
-        <nav aria-label="Settings" className="mt-3 min-h-0 flex-1 overflow-y-auto phone:hidden">
-          <ul className="grid gap-0.5">
+        <nav aria-label="Settings" className="mt-2 min-h-0 flex-1 overflow-y-auto phone:hidden">
+          <ul className="grid gap-px">
             {TABS.map(({ id, name, icon: Icon }) => (
               <li key={id}>
                 <Link
                   href={pathOf(id)}
                   aria-current={id === current.id ? "page" : undefined}
                   className={cx(
-                    "flex h-9 items-center gap-2.5 rounded-m px-2.5",
-                    id === current.id ? "bg-accent-soft font-medium" : "hover-tone",
+                    "flex h-7 items-center gap-2 rounded-m px-2",
+                    id === current.id
+                      ? "bg-accent-soft font-medium [&_svg]:text-accent-text"
+                      : "hover-tone [&_svg]:text-muted",
                   )}
                 >
-                  <Icon size={18} aria-hidden />
+                  <Icon size={15} aria-hidden />
                   {name}
                 </Link>
               </li>
@@ -92,6 +94,7 @@ export function Settings({ tab }: { tab?: string }) {
           <Select
             label="Settings page"
             hideLabel
+            className="bg-card"
             value={current.id}
             onChange={(event) => navigate(pathOf(event.target.value))}
           >
@@ -104,8 +107,8 @@ export function Settings({ tab }: { tab?: string }) {
         </div>
       </div>
       <div className="min-h-0 min-w-0 flex-1 py-2 pr-2 phone:p-0">
-        <main className="in-panel h-full overflow-y-auto rounded-panel bg-surface phone:rounded-none">
-          <div className="mx-auto grid max-w-3xl gap-12 px-8 py-8 phone:px-4 phone:py-5">
+        <main className="h-full overflow-y-auto rounded-panel bg-bg phone:rounded-none">
+          <div className="mx-auto grid max-w-2xl gap-9 px-6 py-6 phone:px-4 phone:py-5">
             <Page />
           </div>
         </main>

@@ -38,28 +38,28 @@ export function Dialog({ title, onClose, place = "center", children, footer, cla
       }}
       onPointerDown={(event) => event.target === event.currentTarget && onClose()}
       className={cx(
-        "bg-transparent text-ink",
+        "brand bg-transparent text-ink",
         place === "center"
-          ? "m-auto w-full max-w-lg p-4 phone:mb-0 phone:max-w-none phone:p-0"
+          ? "m-auto w-full max-w-md p-4 phone:mb-0 phone:max-w-none phone:p-0"
           : "my-0 mr-0 ml-auto h-dvh max-h-none w-full max-w-md p-2 phone:max-w-none phone:p-0",
       )}
     >
       <div
         className={cx(
-          "in-panel flex flex-col rounded-panel bg-surface shadow-float",
+          "flex flex-col rounded-panel bg-card shadow-float",
           place === "center" ? "max-h-[calc(100dvh-4rem)] phone:rounded-b-none" : "h-full phone:rounded-none",
           className,
         )}
       >
-        <header className="flex items-center justify-between gap-4 pt-4 pr-3 pl-6 phone:pl-5">
-          <h2 id={id} className="text-lg font-semibold">
+        <header className="flex items-center justify-between gap-4 pt-3.5 pr-3 pl-5">
+          <h2 id={id} className="font-display text-xl">
             {title}
           </h2>
           <IconButton label="Close" icon={X} onClick={onClose} />
         </header>
-        <div className="min-h-0 flex-1 overflow-y-auto px-6 pt-3 pb-6 phone:px-5">{children}</div>
+        <div className="min-h-0 flex-1 overflow-y-auto px-5 pt-3 pb-5">{children}</div>
         {footer && (
-          <footer className="flex flex-wrap justify-end gap-2 px-6 pt-2 pb-6 phone:px-5 phone:pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+          <footer className="flex flex-wrap justify-end gap-2 px-5 pt-1 pb-5 phone:pb-[max(1.25rem,env(safe-area-inset-bottom))]">
             {footer}
           </footer>
         )}

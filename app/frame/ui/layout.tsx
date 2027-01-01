@@ -1,4 +1,5 @@
-import { Children, type ReactNode, useId } from "react";
+import { Children, createContext, isValidElement, type ReactNode, useContext, useId } from "react";
+import { send } from "../runtime.ts";
 import { navigate } from "../store.ts";
 import { type Tone, toneOf } from "../theme.ts";
 import { type Common, cx, dom, Icon, iconNode, openUrl, Spinner, useBusy } from "./base.tsx";
@@ -38,21 +39,21 @@ export function Page({ title, description, actions, width, className, children, 
     <main
       {...dom(rest)}
       className={cx(
-        "mx-auto w-full px-4 pt-6 pb-16 sm:px-8 sm:pt-8",
-        width === "narrow" ? "max-w-[44rem]" : "max-w-[84rem]",
+        "mx-auto w-full px-4 pt-5 pb-12 sm:px-6 sm:pt-6",
+        width === "narrow" ? "max-w-[40rem]" : "max-w-[84rem]",
         className,
       )}
     >
       {(title || actions) && (
-        <header className="mb-6 flex flex-wrap items-start justify-between gap-x-6 gap-y-4 sm:mb-8">
+        <header className="mb-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
           <div className="min-w-0 max-w-[44rem]">
             {title && <h1>{title}</h1>}
-            {description && <p className="mt-1.5 text-muted">{description}</p>}
+            {description && <p className="mt-1 text-muted">{description}</p>}
           </div>
           {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
         </header>
       )}
-      <div data-page="" className="flex flex-col gap-6">
+      <div data-page="" className="flex flex-col gap-4">
         {children}
       </div>
     </main>
@@ -122,7 +123,15 @@ interface GridProps extends Common {
 }
 
 export function Grid({ columns, cols, gap, className, children, ...rest }: GridProps) {
-  const wanted = Number(columns ?? cols ?? Math.min(Children.toArray(children).length, 4)) || 2;
+  const inside = Children.toArray(children);
+  // Figures side by side are stronger as one panel than as a row of cards.
+  if (inside.length > 1 && inside.every((child) => isValidElement(child) && child.type === Stat))
+    return (
+      <Panel {...rest} className={className}>
+        {inside}
+      </Panel>
+    );
+  const wanted = Number(columns ?? cols ?? Math.min(inside.length, 4)) || 2;
   return (
     <div
       {...dom(rest)}
@@ -145,13 +154,15 @@ interface SectionProps extends Common {
   children?: ReactNode;
 }
 
-function Heading({ title, description, actions }: SectionProps) {
+function Heading({ title, description, actions, small }: SectionProps & { small?: boolean }) {
   if (!title && !description && !actions) return null;
   return (
     <header className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
       <div className="min-w-0">
-        {title && <h2>{title}</h2>}
-        {description && <p className="mt-0.5 text-sm text-muted">{description}</p>}
+        {title && (
+          <h2 className={small ? "font-sans text-base font-semibold tracking-normal" : undefined}>{title}</h2>
+        )}
+        {description && <p className="text-sm text-muted">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </header>
@@ -161,7 +172,7 @@ function Heading({ title, description, actions }: SectionProps) {
 /** A titled part of a page without a surface of its own. */
 export function Section({ title, description, actions, className, children, ...rest }: SectionProps) {
   return (
-    <section {...dom(rest)} className={cx("flex min-w-0 flex-col gap-4", className)}>
+    <section {...dom(rest)} className={cx("flex min-w-0 flex-col gap-3 pt-2", className)}>
       <Heading title={title} description={description} actions={actions} />
       {children}
     </section>
@@ -174,25 +185,22 @@ interface CardProps extends SectionProps {
 
 /** A surface with room inside. With `onClick` the whole card is a button. */
 export function Card({ title, description, actions, onClick, className, children, ...rest }: CardProps) {
-  const look = cx("flex min-w-0 flex-col gap-4 rounded-md bg-surface p-5 sm:p-6", className);
+  const look = cx("on-tint flex min-w-0 flex-col gap-3 rounded-md bg-surface p-4", className);
   if (onClick)
     return (
       <button
         type="button"
         {...dom(rest)}
         onClick={() => onClick()}
-        className={cx(
-          look,
-          "w-full text-left transition-colors hover:bg-[color-mix(in_oklab,var(--ink)_4%,var(--surface))]",
-        )}
+        className={cx(look, "w-full text-left transition-colors hover:bg-raised")}
       >
-        <Heading title={title} description={description} actions={actions} />
+        <Heading small title={title} description={description} actions={actions} />
         {children}
       </button>
     );
   return (
     <section {...dom(rest)} className={look}>
-      <Heading title={title} description={description} actions={actions} />
+      <Heading small title={title} description={description} actions={actions} />
       {children}
     </section>
   );
@@ -200,7 +208,7 @@ export function Card({ title, description, actions, onClick, className, children
 
 const VARIANTS = {
   primary: "bg-accent text-accent-ink hover:bg-[color-mix(in_oklab,var(--accent),var(--accent-ink)_12%)]",
-  secondary: "bg-raised text-ink hover:bg-[color-mix(in_oklab,var(--raised),var(--ink)_7%)]",
+  secondary: "bg-raised text-ink hover:bg-accent-soft",
   ghost: "text-ink hover:bg-hover",
   danger: "bg-danger-soft text-danger hover:bg-[color-mix(in_oklab,var(--danger-soft),var(--danger)_10%)]",
 };
@@ -251,16 +259,16 @@ export function Button({
     text: "ghost",
   };
   const look = cx(
-    "inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-sm font-medium no-underline! transition-colors",
-    size === "sm" ? "hit min-h-8 text-sm" : "control",
-    onlyIcon ? (size === "sm" ? "w-8" : "w-10 max-sm:w-11") : size === "sm" ? "px-3" : "px-4",
+    "inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-sm font-semibold no-underline! transition-colors",
+    size === "sm" ? "hit min-h-8 text-sm sm:min-h-7" : "control",
+    onlyIcon ? (size === "sm" ? "w-8" : "w-9 max-sm:w-11") : size === "sm" ? "px-2.5" : "px-3.5",
     VARIANTS[variant] ?? VARIANTS[aliases[variant as string] ?? "secondary"],
     (disabled || waiting) && "opacity-55",
     className,
   );
   const inside = (
     <>
-      {waiting ? <Spinner size={size === "sm" ? 15 : 17} /> : iconNode(icon, size === "sm" ? 15 : 17)}
+      {waiting ? <Spinner size={size === "sm" ? 14 : 15} /> : iconNode(icon, size === "sm" ? 14 : 15)}
       {children}
     </>
   );
@@ -296,7 +304,12 @@ export function followLink(event: MouseEvent, copyText: (text: string) => void) 
   if (!link || event.defaultPrevented) return;
   const href = link.getAttribute("href") ?? "";
   if (link.hasAttribute("download") || href.startsWith("blob:")) return;
-  if (/^(tel|mailto|sms):/i.test(href)) {
+  if (/^(tel|mailto):/i.test(href)) {
+    event.preventDefault();
+    send({ type: "open", href });
+    return;
+  }
+  if (/^sms:/i.test(href)) {
     copyText(decodeURIComponent(href.replace(/^\w+:/, "").split("?")[0] as string));
     return;
   }
@@ -343,7 +356,7 @@ export function Badge({ tone, children, value, className, ...rest }: BadgeProps)
     <span
       {...dom(rest)}
       className={cx(
-        "tone-fill inline-flex max-w-full items-center truncate rounded-sm px-2 py-0.5 text-[0.8125rem] font-medium leading-5",
+        "is-quiet inline-flex max-w-full items-center truncate rounded-full px-2.5 py-0.5 text-sm font-medium",
         toneClass(tone, text),
         className,
       )}
@@ -374,22 +387,99 @@ const HINTS: Record<string, string> = {
   green: "text-success",
 };
 
-export function Stat({ label, value, hint, icon, tone, loading, onClick, className, ...rest }: StatProps) {
+/** How a figure looks: on its own, in a panel, or as one of a few large ones in a panel. */
+const Figure = createContext<"own" | "panel" | "large">("own");
+
+interface PanelProps extends Common {
+  title?: ReactNode;
+  description?: ReactNode;
+  /** A button, at the top right. */
+  action?: ReactNode;
+  actions?: ReactNode;
+  /** One to four `<Stat>`, or anything else. */
+  children?: ReactNode;
+}
+
+/** The one strong surface of a screen, in the business's colour. Everything inside turns white by itself. */
+export function Panel({ title, description, action, actions, className, children, ...rest }: PanelProps) {
+  const buttons = action ?? actions;
+  const inside = Children.toArray(children);
+  const figures = inside.filter((child) => isValidElement(child) && child.type === Stat);
+  const others = inside.filter((child) => !figures.includes(child));
   return (
-    <Card {...rest} onClick={onClick} className={cx("gap-1! p-4! sm:p-5!", className)}>
-      <div className="flex items-center justify-between gap-2 text-sm text-muted">
-        <span className="min-w-0">{label}</span>
-        {iconNode(icon, 17)}
-      </div>
-      <div className="text-2xl font-semibold leading-tight tracking-tight sm:text-[1.75rem]">
-        {loading || value === undefined || value === null || value === "" ? (
-          <span className="text-muted">–</span>
-        ) : (
-          value
+    <section {...dom(rest)} className={cx("panel min-w-0 rounded-md", className)}>
+      <div className="on-panel flex h-full flex-col gap-4 p-4 sm:px-5">
+        {(title || description || buttons) && (
+          <header className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
+            <div className="min-w-0">
+              {title && <h2 className="text-2xl">{title}</h2>}
+              {description && <p className="mt-1 max-w-md text-muted">{description}</p>}
+            </div>
+            {buttons && <div className="flex flex-wrap items-center gap-2">{buttons}</div>}
+          </header>
         )}
+        {figures.length > 0 && (
+          <Figure value={figures.length > 2 ? "panel" : "large"}>
+            <div
+              className={cx(
+                "grid gap-x-6 gap-y-4",
+                figures.length === 1 ? "grid-cols-1" : "grid-cols-2",
+                figures.length === 3 ? "sm:grid-cols-3" : figures.length > 3 && "sm:grid-cols-4",
+              )}
+            >
+              {figures}
+            </div>
+          </Figure>
+        )}
+        {others}
       </div>
-      {hint && <div className={cx("text-sm", HINTS[tone ?? ""] ?? "text-muted")}>{hint}</div>}
-    </Card>
+    </section>
+  );
+}
+
+/** A figure with its name. In a `Panel`, or next to others in a `Grid`, it has no surface of its own. */
+export function Stat({ label, value, hint, icon, tone, loading, onClick, className, ...rest }: StatProps) {
+  const figure = useContext(Figure);
+  const inPanel = figure !== "own";
+  const inside = (
+    <>
+      <span className={cx("flex items-center gap-1.5", inPanel ? "text-sm text-muted" : "text-muted")}>
+        {iconNode(icon, 14)}
+        <span className="min-w-0">{label}</span>
+      </span>
+      <span
+        className={cx(
+          "block truncate font-display font-bold tracking-[-0.035em] text-accent-text",
+          figure === "large" ? "text-4xl" : "text-3xl",
+        )}
+      >
+        {loading || value === undefined || value === null || value === "" ? "–" : value}
+      </span>
+      {hint && <span className={cx("block text-sm", HINTS[tone ?? ""] ?? "text-muted")}>{hint}</span>}
+    </>
+  );
+  const look = cx(
+    "flex min-w-0 flex-col gap-0.5 text-left",
+    !inPanel && "rounded-md bg-surface p-4",
+    className,
+  );
+  return onClick ? (
+    <button
+      type="button"
+      {...dom(rest)}
+      onClick={() => onClick()}
+      className={cx(
+        look,
+        "rounded-sm transition-colors",
+        inPanel ? "-m-2 p-2 hover:bg-hover" : "hover:bg-raised",
+      )}
+    >
+      {inside}
+    </button>
+  ) : (
+    <div {...dom(rest)} className={look}>
+      {inside}
+    </div>
   );
 }
 
@@ -403,9 +493,9 @@ interface EmptyProps extends Common {
 
 export function Empty({ title, description, icon, action, className, children, ...rest }: EmptyProps) {
   return (
-    <div {...dom(rest)} className={cx("flex flex-col items-center px-4 py-10 text-center", className)}>
-      {icon && <div className="mb-3 text-muted">{iconNode(icon, 26)}</div>}
-      <p className="font-medium">{title ?? "Nothing here yet"}</p>
+    <div {...dom(rest)} className={cx("flex flex-col items-center px-4 py-8 text-center", className)}>
+      {icon && <div className="mb-2 text-accent-text">{iconNode(icon, 22)}</div>}
+      <p className="font-semibold">{title ?? "Nothing here yet"}</p>
       {(description || children) && (
         <div className="mt-1 max-w-sm text-sm text-muted">{description ?? children}</div>
       )}
@@ -437,12 +527,12 @@ export function Notice({ tone = "info", title, action, className, children, ...r
     <div
       {...dom(rest)}
       role={tone === "danger" ? "alert" : "status"}
-      className={cx("flex flex-wrap items-start gap-3 rounded-md p-4", look, className)}
+      className={cx("flex flex-wrap items-start gap-2.5 rounded-md p-3.5", look, className)}
     >
-      <Icon name={icon} className="mt-0.5" />
+      <Icon name={icon} size={16} className="mt-px" />
       <div className="min-w-0 flex-1 basis-48">
-        {title && <p className="font-medium">{title}</p>}
-        {children && <div className="break-words text-[0.9375rem]">{children}</div>}
+        {title && <p className="font-semibold">{title}</p>}
+        {children && <div className="break-words">{children}</div>}
       </div>
       {action}
     </div>
@@ -464,8 +554,10 @@ export function Progress({ value, max = 100, label, hint, className, ...rest }: 
   return (
     <div {...dom(rest)} className={cx("flex min-w-0 flex-col gap-1.5", className)}>
       {(label || hint) && (
-        <div className="flex justify-between gap-3 text-sm">
-          <span id={labelId}>{label}</span>
+        <div className="flex justify-between gap-3">
+          <span id={labelId} className="font-medium">
+            {label}
+          </span>
           <span className="text-muted tabular-nums">{hint ?? `${percent}%`}</span>
         </div>
       )}
@@ -475,9 +567,9 @@ export function Progress({ value, max = 100, label, hint, className, ...rest }: 
         aria-valuemin={0}
         aria-valuemax={100}
         {...(label ? { "aria-labelledby": labelId } : { "aria-label": "Progress" })}
-        className="h-2 overflow-hidden rounded-full bg-raised"
+        className="h-1.5 overflow-hidden rounded-full bg-raised"
       >
-        <div className="h-full rounded-full bg-accent-text" style={{ width: `${share * 100}%` }} />
+        <div className="h-full rounded-full bg-mark" style={{ width: `${share * 100}%` }} />
       </div>
     </div>
   );
@@ -485,10 +577,10 @@ export function Progress({ value, max = 100, label, hint, className, ...rest }: 
 
 export function Loading({ rows = 3, label = "Loading" }: { rows?: number; label?: string }) {
   return (
-    <div role="status" aria-label={label} className="flex flex-col gap-3 py-1">
+    <div role="status" aria-label={label} className="flex flex-col gap-2.5 py-1">
       {Array.from({ length: Math.min(Number(rows) || 3, 12) }, (_, i) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: placeholders never move
-        <div key={i} className="h-5 rounded-sm bg-raised" style={{ width: `${[92, 78, 85][i % 3]}%` }} />
+        <div key={i} className="h-6 rounded-sm bg-raised" style={{ width: `${[92, 78, 85][i % 3]}%` }} />
       ))}
     </div>
   );
@@ -521,6 +613,8 @@ interface ListProps<T> extends Common {
   subtitle?: (row: T) => ReactNode;
   /** Shown on the right. */
   meta?: (row: T) => ReactNode;
+  /** Shown first, in a column of its own, for example the time. */
+  lead?: (row: T) => ReactNode;
   render?: (row: T, index: number) => ReactNode;
   onClick?: (row: T) => unknown;
   loading?: boolean;
@@ -534,6 +628,7 @@ export function List<T>({
   title,
   subtitle,
   meta,
+  lead,
   render,
   onClick,
   loading,
@@ -555,35 +650,45 @@ export function List<T>({
       : typeof part === "string"
         ? (row as Record<string, ReactNode>)[part]
         : undefined;
+  // Every column lines up over all rows.
+  const columns = [
+    "grid-cols-[1fr]",
+    "grid-cols-[1fr_auto]",
+    "grid-cols-[auto_1fr]",
+    "grid-cols-[auto_1fr_auto]",
+  ][(lead ? 2 : 0) + (meta ? 1 : 0)];
+  const line = cx(
+    "min-h-11 items-center rounded-sm px-2 py-1.5",
+    draw ? "flex" : "col-span-full grid grid-cols-subgrid gap-x-3",
+  );
   return (
-    <ul {...dom(rest)} className={cx("-mx-3 flex flex-col", className)}>
+    <ul {...dom(rest)} className={cx("-mx-2", draw ? "flex flex-col" : cx("grid", columns), className)}>
       {all.map((row, index) => {
         const inside = draw ? (
           draw(row, index)
         ) : (
-          <span className="flex min-w-0 flex-1 items-center justify-between gap-4">
-            <span className="min-w-0">
-              <span className="block truncate font-medium">{read(title, row) ?? rowText(row)}</span>
+          <>
+            {lead && <span className="text-muted tabular-nums">{read(lead, row)}</span>}
+            <span className="min-w-0 flex-1">
+              <span className="block truncate font-semibold">{read(title, row) ?? rowText(row)}</span>
               {subtitle && <span className="block truncate text-sm text-muted">{read(subtitle, row)}</span>}
             </span>
-            {meta && <span className="shrink-0 text-sm text-muted tabular-nums">{read(meta, row)}</span>}
-          </span>
+            {meta && <span className="text-right text-muted tabular-nums">{read(meta, row)}</span>}
+          </>
         );
         const key = (row as { id?: string } | null)?.id ?? index;
         return (
-          <li key={key}>
+          <li key={key} className={draw ? undefined : "col-span-full grid grid-cols-subgrid"}>
             {onClick ? (
               <button
                 type="button"
                 onClick={() => onClick(row)}
-                className="flex min-h-11 w-full items-center rounded-sm px-3 py-2 text-left transition-colors hover:bg-hover"
+                className={cx(line, "w-full text-left transition-colors hover:bg-hover")}
               >
                 {inside}
               </button>
             ) : (
-              <div className="flex min-h-11 items-center px-3 py-2">
-                {draw ? <div className="min-w-0 flex-1">{inside}</div> : inside}
-              </div>
+              <div className={line}>{draw ? <div className="min-w-0 flex-1">{inside}</div> : inside}</div>
             )}
           </li>
         );

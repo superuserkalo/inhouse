@@ -20,6 +20,8 @@
   --color-accent-ink: var(--accent-ink);
   --color-accent-soft: var(--accent-soft);
   --color-accent-text: var(--accent-text);
+  --color-on-accent-soft: var(--on-accent-soft);
+  --color-mark: var(--mark);
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
   --color-warn: var(--warn);
@@ -32,10 +34,36 @@
   --radius-*: initial;
   --radius-sm: var(--radius-s);
   --radius-md: var(--radius-m);
-  --radius-lg: 14px;
+  --radius-lg: 16px;
   --shadow-*: initial;
-  --shadow-float: 0 2px 6px rgb(0 0 0 / 0.08), 0 12px 32px rgb(0 0 0 / 0.16);
+  --shadow-float: var(--shadow);
   --animate-*: initial;
+}
+
+/* Sizes live outside the block above, because a phone and a desk need different ones. Everything a screen can
+   ask for, text-sm as well as p-4, follows these. */
+@theme static {
+  --font-display: var(--display);
+  --spacing: 0.2rem;
+  --text-xs: 0.6875rem;
+  --text-sm: 0.75rem;
+  --text-base: 0.8125rem;
+  --text-lg: 0.9375rem;
+  --text-xl: 1.125rem;
+  --text-2xl: 1.375rem;
+  --text-3xl: 1.75rem;
+  --text-4xl: 2.375rem;
+  --text-xs--line-height: 1.35;
+  --text-sm--line-height: 1.4;
+  --text-base--line-height: 1.4;
+  --text-lg--line-height: 1.35;
+  --text-xl--line-height: 1.25;
+  --text-2xl--line-height: 1.15;
+  --text-3xl--line-height: 1.05;
+  --text-4xl--line-height: 1;
+  --font-weight-normal: 450;
+  --font-weight-medium: 550;
+  --font-weight-semibold: 650;
 }
 
 /* What screens may use in className. Listed in KIT.md; keep the two in step. */
@@ -53,50 +81,53 @@
 @source inline("size-{4,5,6,8,10,12,16}");
 @source inline("max-w-{xs,sm,md,lg,xl,2xl,3xl,4xl}");
 @source inline("{,sm:}text-{xs,sm,base,lg,xl,2xl,3xl,4xl}");
-@source inline("font-{normal,medium,semibold,bold}");
+@source inline("font-{normal,medium,semibold,bold,display}");
 @source inline("text-{left,center,right}");
 @source inline("leading-{none,tight,snug,normal,relaxed}");
 @source inline("{truncate,line-clamp-2,line-clamp-3,whitespace-nowrap,whitespace-pre-wrap,break-words,tabular-nums,underline,line-through,italic}");
 @source inline("text-{ink,muted,accent-text,accent-ink,danger,warn,success}");
-@source inline("{,hover:}bg-{bg,surface,raised,accent,accent-soft,danger,danger-soft,warn-soft,success-soft,transparent}");
+@source inline("{,hover:}bg-{bg,surface,raised,accent,accent-soft,mark,danger,danger-soft,warn-soft,success-soft,transparent}");
 @source inline("rounded-{none,sm,md,lg,full}");
 @source inline("{overflow-hidden,overflow-auto,overflow-x-auto,relative,absolute,sticky,inset-0,top-0,right-0,bottom-0,left-0,z-10}");
 @source inline("{opacity-50,opacity-75,cursor-pointer,select-none,aspect-square,sr-only,list-disc,list-decimal}");
 
+@media (pointer: coarse), (width < 40rem) {
+  :root {
+    --spacing: 0.25rem;
+    --text-xs: 0.75rem;
+    --text-sm: 0.84375rem;
+    --text-base: 0.9375rem;
+    --text-lg: 1.0625rem;
+    --text-xl: 1.25rem;
+    --text-2xl: 1.5rem;
+    --text-3xl: 2rem;
+    --text-4xl: 2.75rem;
+  }
+}
+
 :root {
-  --accent-text: var(--accent);
-  --hover: color-mix(in oklab, var(--ink) 6%, transparent);
-  --well: color-mix(in oklab, var(--raised) 62%, var(--bg));
-  --card: var(--surface);
-  --pop: var(--surface);
-  --float: var(--surface);
-  --success: #1d6b2f;
-  --success-soft: #e2f3e4;
-  --series-1: #257de0;
-  --series-2: #f47230;
-  --series-3: #00b894;
-  --series-4: #f2a600;
-  --series-5: #ee7fac;
-  --series-6: #008a17;
-  --series-7: #6a4ce2;
-  --series-8: #ec4647;
+  --hover: color-mix(in oklab, var(--accent-soft) 45%, transparent);
+  /* A text field. White inside a tinted card, tinted everywhere else. */
+  --field: var(--surface);
+  --pop: var(--bg);
+  --float: var(--bg);
+  /* Two or more lines or groups of bars. The first is the business's colour, the rest stay close to it. */
+  --series-1: var(--mark);
+  --series-2: oklch(from var(--brand) 0.69 min(c * 2, 0.12) h);
+  --series-3: oklch(from var(--brand) 0.47 clamp(0.05, c * 2, 0.11) calc(h + 40));
+  --series-4: oklch(from var(--brand) 0.6 clamp(0.05, c * 2, 0.12) calc(h - 45));
+  --series-5: oklch(from var(--brand) 0.36 min(c * 2, 0.09) h);
+  --series-6: oklch(from var(--brand) 0.82 clamp(0.05, c * 2, 0.09) calc(h + 75));
+  --series-7: oklch(from var(--brand) 0.55 clamp(0.05, c * 2, 0.11) calc(h - 90));
+  --series-8: oklch(from var(--brand) 0.7 min(c * 2, 0.03) h);
 }
 [data-theme="dark"] {
-  --hover: color-mix(in oklab, var(--ink) 9%, transparent);
-  --well: color-mix(in oklab, var(--surface) 72%, var(--bg));
-  --card: color-mix(in oklab, var(--raised) 75%, var(--surface));
-  --pop: color-mix(in oklab, var(--ink) 14%, var(--raised));
-  --float: color-mix(in oklab, var(--ink) 4%, var(--raised));
-  --success: #8fd69b;
-  --success-soft: #17331d;
-  --series-1: #338ced;
-  --series-2: #e76624;
-  --series-3: #00a888;
-  --series-4: #d28e05;
-  --series-5: #e24d8b;
-  --series-6: #0aac23;
-  --series-7: #9887ef;
-  --series-8: #eb6263;
+  --field: var(--raised);
+  --pop: color-mix(in oklab, var(--ink) 16%, var(--raised));
+  --float: var(--surface);
+  --series-2: oklch(from var(--brand) 0.9 min(c * 2, 0.05) h);
+  --series-3: oklch(from var(--brand) 0.62 clamp(0.05, c * 2, 0.11) calc(h + 40));
+  --series-5: oklch(from var(--brand) 0.5 min(c * 2, 0.11) h);
 }
 
 @layer base {
@@ -110,8 +141,10 @@
     scrollbar-color: color-mix(in oklab, var(--ink) 28%, transparent) transparent;
   }
   body {
-    font-size: 0.9375rem;
-    line-height: 1.5;
+    font-size: var(--text-base);
+    font-weight: 450;
+    line-height: 1.4;
+    letter-spacing: -0.006em;
     -webkit-font-smoothing: antialiased;
   }
   :focus-visible {
@@ -121,28 +154,36 @@
   ::selection {
     background: var(--accent-soft);
   }
+  b,
+  strong {
+    font-weight: 650;
+  }
   h1,
   h2,
   h3,
   h4 {
-    font-weight: 600;
-    line-height: 1.3;
+    font-weight: 650;
     text-wrap: balance;
   }
+  h1,
+  h2 {
+    font-family: var(--display);
+    font-weight: 700;
+  }
   h1 {
+    color: var(--accent-text);
     font-size: 1.625rem;
-    line-height: 1.2;
-    letter-spacing: -0.012em;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
   }
   h2 {
-    font-size: 1.1875rem;
-  }
-  h3,
-  h4 {
-    font-size: 1rem;
+    font-size: 1.125rem;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
   }
   a {
     color: var(--accent-text);
+    font-weight: 550;
     text-underline-offset: 0.2em;
   }
   a:hover {
@@ -159,11 +200,11 @@
   }
   /* Plain HTML in a screen looks like the kit without any classes. */
   button:not([class]) {
-    min-height: 2.5rem;
-    padding: 0 1rem;
+    min-height: 1.875rem;
+    padding: 0 0.75rem;
     border-radius: var(--radius-s);
     background: var(--raised);
-    font-weight: 500;
+    font-weight: 600;
     white-space: nowrap;
   }
   table {
@@ -171,14 +212,14 @@
     font-variant-numeric: tabular-nums;
   }
   th {
-    padding: 0.5rem 0.75rem;
+    padding: 0.25rem 0.625rem;
     text-align: left;
-    font-weight: 500;
+    font-weight: 450;
     color: var(--muted);
-    font-size: 0.8125rem;
+    font-size: var(--text-sm);
   }
   td {
-    padding: 0.625rem 0.75rem;
+    padding: 0.375rem 0.625rem;
   }
   ::placeholder {
     color: var(--muted);
@@ -195,12 +236,12 @@
   ):not([class]) {
     display: block;
     width: 100%;
-    min-height: 2.5rem;
-    padding: 0.5rem 0.75rem;
+    min-height: 1.875rem;
+    padding: 0.3125rem 0.625rem;
     border-radius: var(--radius-s);
-    background-color: var(--raised);
+    background-color: var(--field);
     color: var(--ink);
-    line-height: 1.5rem;
+    line-height: 1.25rem;
     transition: background-color 120ms;
   }
   .field:focus-visible {
@@ -210,20 +251,56 @@
     opacity: 0.6;
   }
   .field:enabled:hover {
-    background-color: color-mix(in oklab, var(--ink) 5%, var(--raised));
+    background-color: color-mix(in oklab, var(--accent-soft) 55%, var(--field));
   }
   .field[aria-invalid="true"] {
     outline: 2px solid var(--danger);
     outline-offset: 0;
   }
+  /* The coloured panel. Inside it the usual names mean their light counterparts, so any part fits in. */
+  .panel {
+    --panel: var(--accent);
+    background: var(--panel);
+  }
+  .on-panel {
+    --ink: #ffffff;
+    --muted: var(--on-accent-soft);
+    --bg: color-mix(in oklab, #ffffff 12%, var(--panel));
+    --surface: var(--bg);
+    --field: color-mix(in oklab, #ffffff 14%, var(--panel));
+    --raised: color-mix(in oklab, #ffffff 18%, var(--panel));
+    --accent-soft: color-mix(in oklab, #ffffff 26%, var(--panel));
+    --hover: rgb(255 255 255 / 0.1);
+    --accent: #ffffff;
+    --accent-ink: var(--panel);
+    --accent-text: #ffffff;
+    --mark: var(--on-accent-soft);
+    --danger: oklch(0.88 0.08 45);
+    --warn: oklch(0.91 0.1 92);
+    --success: oklch(0.91 0.09 152);
+    color: var(--ink);
+  }
+  [data-theme="dark"] .on-panel {
+    --accent-ink: oklch(from var(--brand) 0.3 min(c * 3, max(c, 0.08)) h);
+  }
+  /* A field on a tinted card turns white, and tinted again in a white window above it. */
+  .on-tint {
+    --field: var(--bg);
+  }
+  .on-white {
+    --field: var(--surface);
+  }
+  [data-theme="dark"] :is(.on-tint, .on-white) {
+    --field: var(--raised);
+  }
   textarea.field {
-    min-height: 6rem;
+    min-height: 4.5rem;
     resize: vertical;
     field-sizing: content;
   }
   select.field {
     appearance: none;
-    padding-right: 2.25rem;
+    padding-right: 2rem;
     text-overflow: ellipsis;
   }
   .field::-webkit-date-and-time-value {
@@ -246,9 +323,9 @@
   :is(input[type="checkbox"], input[type="radio"]):not([class]) {
     appearance: none;
     flex: none;
-    width: 1.25rem;
-    height: 1.25rem;
-    border: 2px solid var(--muted);
+    width: 1rem;
+    height: 1rem;
+    border: 1.5px solid var(--muted);
     border-radius: 5px;
     background: center / 100% no-repeat;
     cursor: pointer;
@@ -263,7 +340,7 @@
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3.5 8.4 3 3 6-6.6'/%3E%3C/svg%3E");
   }
   :where([data-theme="dark"]) .check:checked {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%230f1411' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3.5 8.4 3 3 6-6.6'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23161616' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3.5 8.4 3 3 6-6.6'/%3E%3C/svg%3E");
   }
   .check:disabled {
     opacity: 0.5;
@@ -271,13 +348,21 @@
 
   /* Fingers need more room than a mouse. iOS zooms into any field with text under 16px. */
   .control {
-    min-height: 2.5rem;
+    min-height: 1.875rem;
   }
   @media (pointer: coarse), (width < 40rem) {
     .control,
     .field,
     button:not([class]) {
       min-height: 2.75rem;
+    }
+    .field {
+      padding-block: 0.625rem;
+    }
+    .check,
+    :is(input[type="checkbox"], input[type="radio"]):not([class]) {
+      width: 1.25rem;
+      height: 1.25rem;
     }
     .field,
     input:not([class]),
@@ -293,84 +378,163 @@
     content: "";
     position: absolute;
     inset: 50% auto auto 50%;
-    width: max(100%, 2.75rem);
-    height: max(100%, 2.75rem);
+    width: max(100%, 1.875rem);
+    height: max(100%, 1.875rem);
     transform: translate(-50%, -50%);
   }
+  @media (pointer: coarse), (width < 40rem) {
+    .hit::after {
+      width: max(100%, 2.75rem);
+      height: max(100%, 2.75rem);
+    }
+  }
 
+  /* The colours of choices. --tone is a solid block with --tone-on as its text, --tone-bg and --tone-ink are the
+     quiet version for labels. Values without a meaning of their own get steps of the business's colour. */
+  [class*="tone-"] {
+    --tone-on: #ffffff;
+    --tone-ink: oklch(from var(--brand) 0.33 min(c * 2, 0.085) h);
+  }
+  .tone-a {
+    --tone: var(--accent);
+    --tone-bg: oklch(from var(--brand) 0.87 min(c * 2, 0.085) h);
+  }
+  .tone-b {
+    --tone: oklch(from var(--brand) 0.525 min(c, 0.17) h);
+    --tone-bg: oklch(from var(--brand) 0.915 min(c * 2, 0.06) h);
+  }
+  .tone-c {
+    --tone: oklch(from var(--brand) 0.83 min(c * 2, 0.085) h);
+    --tone-on: oklch(from var(--brand) 0.27 min(c * 2, 0.07) h);
+    --tone-bg: oklch(from var(--brand) 0.955 min(c * 2, 0.03) h);
+  }
+  .tone-d {
+    --tone: oklch(from var(--brand) 0.47 clamp(0.05, c * 2, 0.11) calc(h + 40));
+    --tone-bg: oklch(from var(--brand) 0.92 clamp(0.02, c * 2, 0.05) calc(h + 40));
+    --tone-ink: oklch(from var(--brand) 0.36 clamp(0.04, c * 2, 0.08) calc(h + 40));
+  }
+  .tone-e {
+    --tone: oklch(from var(--brand) 0.52 clamp(0.05, c * 2, 0.12) calc(h - 45));
+    --tone-bg: oklch(from var(--brand) 0.92 clamp(0.02, c * 2, 0.05) calc(h - 45));
+    --tone-ink: oklch(from var(--brand) 0.36 clamp(0.04, c * 2, 0.08) calc(h - 45));
+  }
+  .tone-f {
+    --tone: oklch(from var(--brand) 0.84 clamp(0.05, c * 2, 0.08) calc(h + 75));
+    --tone-on: oklch(from var(--brand) 0.27 clamp(0.04, c * 2, 0.06) calc(h + 75));
+    --tone-bg: oklch(from var(--brand) 0.94 clamp(0.02, c * 2, 0.05) calc(h + 75));
+    --tone-ink: oklch(from var(--brand) 0.36 clamp(0.04, c * 2, 0.08) calc(h + 75));
+  }
   .tone-neutral {
-    --tone: var(--muted);
-    --tone-bg: color-mix(in oklab, var(--ink) 9%, var(--surface));
+    --tone: oklch(from var(--brand) 0.9 min(c, 0.006) h);
+    --tone-on: var(--ink);
+    --tone-bg: oklch(from var(--brand) 0.95 min(c, 0.004) h);
     --tone-ink: var(--ink);
   }
   .tone-blue {
-    --tone: var(--series-1);
-    --tone-hue: 255;
-  }
-  .tone-orange {
-    --tone: var(--series-2);
-    --tone-hue: 48;
+    --tone-hue: 250;
   }
   .tone-teal {
-    --tone: var(--series-3);
-    --tone-hue: 180;
-  }
-  .tone-amber {
-    --tone: var(--series-4);
-    --tone-hue: 85;
-  }
-  .tone-pink {
-    --tone: var(--series-5);
-    --tone-hue: 352;
-  }
-  .tone-green {
-    --tone: var(--series-6);
-    --tone-hue: 148;
+    --tone-hue: 190;
   }
   .tone-violet {
-    --tone: var(--series-7);
-    --tone-hue: 290;
+    --tone-hue: 295;
+  }
+  .tone-pink {
+    --tone-hue: 355;
+  }
+  .tone-orange {
+    --tone-hue: 48;
+  }
+  .tone-green {
+    --tone-hue: 152;
   }
   .tone-red {
-    --tone: var(--series-8);
-    --tone-hue: 25;
+    --tone-hue: 27;
   }
-  [class*="tone-"]:not(.tone-neutral) {
-    --tone-bg: oklch(0.935 0.045 var(--tone-hue));
-    --tone-ink: oklch(0.38 0.1 var(--tone-hue));
+  .tone-amber {
+    --tone-hue: 85;
   }
-  [data-theme="dark"] [class*="tone-"]:not(.tone-neutral) {
-    --tone-bg: oklch(0.33 0.065 var(--tone-hue));
-    --tone-ink: oklch(0.92 0.06 var(--tone-hue));
+  :is(.tone-blue, .tone-teal, .tone-violet, .tone-pink, .tone-orange, .tone-green, .tone-red, .tone-amber) {
+    --tone: oklch(0.5 0.12 var(--tone-hue));
+    --tone-bg: oklch(0.935 0.05 var(--tone-hue));
+    --tone-ink: oklch(0.38 0.09 var(--tone-hue));
   }
-  .tone-fill {
+  .tone-red {
+    --tone: oklch(0.54 0.19 27);
+  }
+  .tone-amber {
+    --tone: oklch(0.85 0.145 88);
+    --tone-on: oklch(0.3 0.06 75);
+    --tone-bg: oklch(0.945 0.075 90);
+  }
+  [data-theme="dark"] {
+    .tone-neutral {
+      --tone: oklch(from var(--brand) 0.36 min(c, 0.01) h);
+      --tone-bg: oklch(from var(--brand) 0.29 min(c, 0.008) h);
+    }
+    .tone-a {
+      --tone-bg: oklch(from var(--brand) 0.43 min(c * 2, 0.1) h);
+    }
+    .tone-b {
+      --tone-bg: oklch(from var(--brand) 0.37 min(c * 2, 0.07) h);
+    }
+    .tone-c {
+      --tone: oklch(from var(--brand) 0.74 min(c * 2, 0.1) h);
+      --tone-bg: oklch(from var(--brand) 0.3 min(c * 2, 0.03) h);
+    }
+    .tone-d {
+      --tone-bg: oklch(from var(--brand) 0.36 clamp(0.03, c * 2, 0.06) calc(h + 40));
+    }
+    .tone-e {
+      --tone-bg: oklch(from var(--brand) 0.36 clamp(0.03, c * 2, 0.06) calc(h - 45));
+    }
+    .tone-f {
+      --tone-bg: oklch(from var(--brand) 0.34 clamp(0.03, c * 2, 0.05) calc(h + 75));
+    }
+    [class*="tone-"]:not(.tone-neutral) {
+      --tone-ink: oklch(from var(--brand) 0.93 min(c * 2, 0.04) h);
+    }
+    :is(.tone-blue, .tone-teal, .tone-violet, .tone-pink, .tone-orange, .tone-green, .tone-red, .tone-amber) {
+      --tone-bg: oklch(0.34 0.06 var(--tone-hue));
+      --tone-ink: oklch(0.91 0.06 var(--tone-hue));
+    }
+  }
+  .is-quiet {
     background-color: var(--tone-bg);
     color: var(--tone-ink);
   }
-  .tone-fill:is(button):hover {
+  .is-solid {
+    background-color: var(--tone);
+    color: var(--tone-on);
+  }
+  .is-quiet:is(button):hover {
     background-color: color-mix(in oklab, var(--tone-ink) 10%, var(--tone-bg));
+  }
+  .is-solid:is(button):hover {
+    background-color: color-mix(in oklab, var(--tone-on) 10%, var(--tone));
   }
 
   /* Scrolls to the edge of the screen when it stands directly on a page. */
   [data-page] > .bleed,
   [data-page] > * > .bleed {
-    margin-inline: -1rem;
-    padding-inline: 1rem;
-    scroll-padding-inline: 1rem;
+    --edge: calc(var(--spacing) * 4);
+    margin-inline: calc(var(--edge) * -1);
+    padding-inline: var(--edge);
+    scroll-padding-inline: var(--edge);
   }
   @media (width >= 40rem) {
     [data-page] > .bleed,
     [data-page] > * > .bleed {
-      margin-inline: -2rem;
-      padding-inline: 2rem;
-      scroll-padding-inline: 2rem;
+      --edge: calc(var(--spacing) * 6);
     }
   }
 }
 
 /* Habits from other projects, mapped to this theme so they still look right in light and dark. */
 @layer components {
-  .bg-white,
+  .bg-white {
+    background-color: var(--bg);
+  }
   .bg-card {
     background-color: var(--surface);
   }
@@ -438,7 +602,7 @@ dialog {
   color: inherit;
 }
 dialog::backdrop {
-  background: rgb(8 14 11 / 0.45);
+  background: oklch(from var(--brand) 0.2 min(c, 0.05) h / 0.45);
 }
 [popover] {
   color: inherit;

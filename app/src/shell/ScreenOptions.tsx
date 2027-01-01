@@ -93,7 +93,7 @@ function EditScreen({ screen, onClose }: { screen: Screen; onClose: () => void }
         </>
       }
     >
-      <form id="screen" onSubmit={save} className="grid gap-5">
+      <form id="screen" onSubmit={save} className="grid gap-4">
         <TextField
           label="Name"
           required

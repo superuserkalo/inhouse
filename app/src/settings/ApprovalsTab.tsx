@@ -57,9 +57,9 @@ export function ApprovalsTab() {
       )}
       {decided.length > 0 && (
         <Section title="Recent decisions">
-          <ul className="grid gap-2">
+          <ul className="grid gap-1">
             {decided.map((approval) => (
-              <li key={approval.id} className="rounded-m bg-bg px-4 py-2">
+              <li key={approval.id} className="rounded-[10px] bg-surface py-1.5">
                 <Decided approval={approval} />
               </li>
             ))}

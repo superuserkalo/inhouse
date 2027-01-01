@@ -14,6 +14,42 @@ export default function Customers() {
 }
 ```
 
+### Shapes
+
+```tsx
+import { Button, Card, DonutChart, Grid, Levels, Page, Panel, Stat, useSql, WeekPlan } from "@inhouse/kit";
+
+export default function Shapes() {
+  const { rows: steps } = useSql("select status, count(*) as repairs from repairs group by status order by 2 desc");
+  const { rows: hours } = useSql("select mechanic, sum(hours) as booked from bookings where starts >= ? group by mechanic", ["2020-01-01"]);
+  return (
+    <Page title="Shapes" actions={<Button icon="printer">Print</Button>}>
+      <WeekPlan table="bookings" size="hours" />
+      <Panel
+        title="Two bikes are waiting for their owners"
+        description="Send both a message before you start."
+        action={<Button variant="primary">Write to them</Button>}
+      />
+      <Grid columns={2}>
+        <Card title="Where the bikes are">
+          <DonutChart data={steps} label="status" value="repairs" />
+        </Card>
+        <Card title="Hours booked">
+          <Levels rows={hours} label="mechanic" value="booked" max={28} unit="h" />
+        </Card>
+      </Grid>
+      <Grid columns={4}>
+        <Stat label="Repairs" value={61} />
+        <Stat label="Late" value={2} hint="Since Tuesday" tone="danger" />
+        <Stat label="Ready" value={4} tone="success" hint="Two of them paid" />
+        <Stat label="Taken" value="£4,217" onClick={() => {}} />
+      </Grid>
+      <Stat label="One on its own" value={12} hint="Without a panel" />
+    </Page>
+  );
+}
+```
+
 ### Gallery
 
 ```tsx

@@ -6,8 +6,7 @@ import { Link, navigate, useLocation } from "../lib/router.tsx";
 import { SOURCE_URL } from "../lib/source.ts";
 import { useStore } from "../lib/store.ts";
 import { dark } from "../lib/theme.ts";
-import { Frame } from "../shell/Frame.tsx";
-import { AppTile } from "../ui/Brand.tsx";
+import { Frame, openAddress } from "../shell/Frame.tsx";
 import { Button } from "../ui/Button.tsx";
 import { cx } from "../ui/cx.ts";
 import { Message } from "./Message.tsx";
@@ -47,35 +46,32 @@ export function PublicPage({ slug, screen: wanted }: { slug: string; screen?: st
 
   return (
     <div className="flex h-full flex-col">
-      {page.screens.length > 1 && (
-        <header className="flex flex-wrap items-center gap-x-6 gap-y-1 px-5 py-3">
-          <span className="flex items-center gap-2.5 font-semibold">
-            <AppTile name={page.app.name} color={page.app.color} />
-            {page.app.name}
-          </span>
-          <nav aria-label={page.app.name} className="flex flex-wrap gap-1">
+      <header className="on-ground flex flex-wrap items-center gap-x-6 gap-y-1 px-5 py-3">
+        <span className="font-display text-xl">{page.app.name}</span>
+        {page.screens.length > 1 && (
+          <nav aria-label={page.app.name} className="-mx-2.5 flex flex-wrap gap-1 sm:mx-0">
             {page.screens.map(({ id, name }) => (
               <Link
                 key={id}
                 href={to(id)}
                 aria-current={id === screen.id ? "page" : undefined}
                 className={cx(
-                  "flex h-9 items-center rounded-m px-3 phone:h-11",
-                  id === screen.id ? "bg-accent-soft font-medium" : "hover-tone",
+                  "flex h-7 items-center rounded-m px-2.5 font-medium phone:h-11",
+                  id === screen.id ? "bg-accent-soft" : "hover-tone",
                 )}
               >
                 {name}
               </Link>
             ))}
           </nav>
-        </header>
-      )}
+        )}
+      </header>
       <main className="min-h-0 flex-1">
         {broken ? (
           <div role="alert" className="grid h-full place-items-center p-6">
             <div className="grid max-w-md justify-items-start gap-4">
               <div>
-                <h1 className="text-xl font-semibold">This page has a problem</h1>
+                <h1 className="font-display text-2xl">This page has a problem</h1>
                 <p className="mt-1 text-muted">Try again, or contact {page.app.name} directly.</p>
               </div>
               <Button kind="primary" onClick={() => setBroken(false)}>
@@ -100,18 +96,19 @@ export function PublicPage({ slug, screen: wanted }: { slug: string; screen?: st
               if (event.type === "navigate") {
                 const params = new URLSearchParams(event.params).toString();
                 navigate(`${to(event.screen)}${params && `?${params}`}`);
-              } else if (event.type === "error") setBroken(true);
+              } else if (event.type === "open") openAddress(event.href);
+              else if (event.type === "error") setBroken(true);
             }}
           />
         )}
       </main>
-      <footer className="px-5 py-2.5 text-center text-sm text-muted">
+      <footer className="px-5 py-2 text-center text-sm text-muted">
         Made with{" "}
         <a
           href={SOURCE_URL}
           target="_blank"
           rel="noreferrer"
-          className="font-medium underline underline-offset-2"
+          className="font-semibold underline underline-offset-2"
         >
           Inhouse
         </a>

@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
  * Anything it does not know stays plain text, so a reply can never add markup of its own.
  */
 export function Markdown({ text }: { text: string }) {
-  return <div className="grid gap-3 [overflow-wrap:anywhere]">{blocks(text.split("\n"))}</div>;
+  return <div className="grid gap-2 [overflow-wrap:anywhere]">{blocks(text.split("\n"))}</div>;
 }
 
 const ITEM = /^(\s*)([-*+]|\d+[.)])\s+(.*)$/;
@@ -33,7 +33,7 @@ function blocks(lines: string[]): ReactNode[] {
       const code = until((l) => FENCE.test(l));
       at++;
       out.push(
-        <pre key={key} className="overflow-x-auto rounded-m bg-raised p-3 text-sm">
+        <pre key={key} className="overflow-x-auto rounded-m bg-surface p-2.5 text-sm dark:bg-raised">
           <code>{code.join("\n")}</code>
         </pre>,
       );
@@ -57,7 +57,7 @@ function blocks(lines: string[]): ReactNode[] {
     } else if (/^\s*>/.test(line)) {
       const quoted = until((l) => !/^\s*>/.test(l)).map((l) => l.replace(/^\s*>\s?/, ""));
       out.push(
-        <blockquote key={key} className="grid gap-3 rounded-m bg-raised px-3 py-2">
+        <blockquote key={key} className="grid gap-2 rounded-m bg-surface px-3 py-2 dark:bg-raised">
           {blocks(quoted)}
         </blockquote>,
       );
@@ -86,7 +86,7 @@ function List({ lines }: { lines: string[] }) {
   }
   const Tag = /^\s*\d/.test(lines[0] ?? "") ? "ol" : "ul";
   return (
-    <Tag className={Tag === "ol" ? "grid list-decimal gap-1.5 pl-5" : "grid list-disc gap-1.5 pl-5"}>
+    <Tag className={Tag === "ol" ? "grid list-decimal gap-1 pl-4.5" : "grid list-disc gap-1 pl-4"}>
       {items.map((item, index) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: items only ever grow at the end
         <li key={index} className="pl-0.5 marker:text-muted">
@@ -112,7 +112,7 @@ const cells = (line: string) =>
 
 function TableBlock({ head, rows }: { head: string[]; rows: string[][] }) {
   return (
-    <div className="overflow-x-auto rounded-m bg-raised p-1.5">
+    <div className="-mx-1 overflow-x-auto rounded-m bg-surface p-1 dark:bg-raised">
       <table className="w-full text-left text-sm">
         <thead>
           <tr>
@@ -155,7 +155,7 @@ function inline(text: string): ReactNode[] {
     const key = found.index;
     if (code) {
       out.push(
-        <code key={key} className="rounded-[4px] bg-raised px-1 py-0.5 text-[0.9em]">
+        <code key={key} className="rounded-[4px] bg-surface dark:bg-raised px-1 py-0.5 text-[0.9em]">
           {code.slice(1, -1)}
         </code>,
       );

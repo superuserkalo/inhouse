@@ -1,5 +1,6 @@
 @import "tailwindcss";
-@import "@fontsource-variable/schibsted-grotesk";
+@import "@fontsource-variable/inter";
+@import "@fontsource/cabin/700.css";
 @import "../shared/theme.css";
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
@@ -7,6 +8,8 @@
 
 @theme inline {
   --color-bg: var(--bg);
+  --color-wash: var(--wash);
+  --color-card: var(--card);
   --color-surface: var(--surface);
   --color-raised: var(--raised);
   --color-ink: var(--ink);
@@ -14,28 +17,64 @@
   --color-accent: var(--accent);
   --color-accent-ink: var(--accent-ink);
   --color-accent-soft: var(--accent-soft);
+  --color-accent-text: var(--accent-text);
+  --color-mark: var(--mark);
+  --color-ground: var(--ground);
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
   --color-warn: var(--warn);
   --color-warn-soft: var(--warn-soft);
   --font-sans: var(--font);
+  --font-display: var(--display);
   --radius-small: 6px;
-  --radius-m: 10px;
-  --radius-panel: 16px;
-  --color-shell: var(--shell);
-  --shadow-float: var(--float);
+  --radius-m: 8px;
+  --radius-bubble: 14px;
+  --radius-panel: 14px;
+  --shadow-float: var(--shadow);
+}
+@theme static {
+  --text-xs: 0.6875rem;
+  --text-sm: 0.75rem;
+  --text-base: 0.8125rem;
+  --text-lg: 0.9375rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.625rem;
+  --text-3xl: 2.25rem;
+  --text-4xl: clamp(2.75rem, 3.8vw, 4.25rem);
+  --text-xs--line-height: 1.35;
+  --text-sm--line-height: 1.4;
+  --text-base--line-height: 1.4;
+  --text-lg--line-height: 1.4;
+  --text-xl--line-height: 1.15;
+  --text-2xl--line-height: 1.1;
+  --text-3xl--line-height: 1;
+  --text-4xl--line-height: 0.94;
+  --font-weight-normal: 450;
+  --font-weight-medium: 550;
+  --font-weight-semibold: 650;
 }
 
-:root {
-  --font: "Schibsted Grotesk Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --float: 0 8px 32px rgb(20 32 26 / 0.16), 0 1px 4px rgb(20 32 26 / 0.1);
-  --hover: color-mix(in oklab, var(--ink) 6%, transparent);
-  --shell: #e3e9e2;
+:root,
+.brand {
+  /* A sheet on the tone around it: a reply, the chat box, a menu, a window. */
+  --card: var(--bg);
+  --hover: color-mix(in oklab, var(--accent-soft) 55%, transparent);
 }
-[data-theme="dark"] {
-  --float: 0 12px 40px rgb(0 0 0 / 0.5);
-  --hover: color-mix(in oklab, var(--ink) 9%, transparent);
-  --shell: #1c2520;
+[data-theme="dark"],
+[data-theme="dark"] .brand {
+  --card: var(--surface);
+}
+@media (max-width: 767px) {
+  :root {
+    --text-xs: 0.75rem;
+    --text-sm: 0.84375rem;
+    --text-base: 0.9375rem;
+    --text-lg: 1.0625rem;
+    --text-xl: 1.375rem;
+    --text-2xl: 1.75rem;
+    --text-3xl: 2.125rem;
+    --text-4xl: 2.75rem;
+  }
 }
 
 @layer base {
@@ -48,8 +87,10 @@
     background: var(--bg);
     color: var(--ink);
     font-family: var(--font);
-    font-size: 15px;
-    line-height: 1.5;
+    font-size: var(--text-base);
+    font-weight: 450;
+    line-height: 1.4;
+    letter-spacing: -0.006em;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
@@ -57,6 +98,10 @@
   h2,
   h3 {
     text-wrap: balance;
+  }
+  .font-display {
+    font-weight: 700;
+    letter-spacing: -0.03em;
   }
   p {
     text-wrap: pretty;
@@ -72,7 +117,7 @@
     cursor: default;
   }
   :focus-visible {
-    outline: 2px solid var(--ink);
+    outline: 2px solid var(--accent-text);
     outline-offset: 2px;
   }
   ::placeholder {
@@ -80,27 +125,46 @@
     opacity: 1;
   }
   ::selection {
-    background: color-mix(in oklab, var(--accent) 30%, transparent);
+    background: var(--accent-soft);
   }
   dialog::backdrop {
-    background: rgb(10 16 13 / 0.45);
+    background: oklch(from var(--brand) 0.2 min(c, 0.05) h / 0.45);
   }
 }
 
-/* The tone around a panel. Filled controls on it need one more step to stay visible. */
-@utility on-shell {
-  --raised: #d3dbd2;
-  background-color: var(--shell);
-  [data-theme="dark"] & {
-    --raised: #303d35;
-  }
+/* Full colour. The usual names mean their light counterparts here. A box with the class "brand" inside goes back
+   to the normal steps. */
+@utility on-ground {
+  --ink: var(--on-ground);
+  --muted: color-mix(in oklab, var(--on-ground) 97%, var(--ground));
+  --bg: color-mix(in oklab, #000000 16%, var(--ground));
+  --surface: var(--bg);
+  --raised: var(--bg);
+  --card: var(--bg);
+  --accent: var(--on-ground);
+  --accent-ink: oklch(from var(--brand) 0.41 min(c * 3, max(c, 0.1)) h);
+  --accent-soft: color-mix(in oklab, #000000 28%, var(--ground));
+  --accent-text: var(--on-ground);
+  --hover: color-mix(in oklab, #000000 16%, transparent);
+  background-color: var(--ground);
+  color: var(--ink);
+  transition: background-color 0.6s cubic-bezier(0.333, 0, 0.667, 1);
 }
 
-/* Inside a panel the normal steps apply again. */
-@utility in-panel {
-  --raised: #e6ebe5;
-  [data-theme="dark"] & {
-    --raised: #232d27;
+/* The business's initials on its colour, dark enough for white letters. */
+@utility tile {
+  background-color: oklch(from var(--brand) clamp(0.42, l, 0.53) c h);
+  color: #ffffff;
+}
+
+/* Something that has just been made. */
+@utility arrive {
+  animation: arrive 0.36s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
   }
 }
 

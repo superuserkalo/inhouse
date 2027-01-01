@@ -1,6 +1,6 @@
 import type { Agent, Message, Thread } from "@shared/types.ts";
 import { ArrowDown, ChevronDown, MessagesSquare, Plus, SquarePen } from "lucide-react";
-import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import { Fragment, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { call } from "../lib/api.ts";
 import { Link } from "../lib/router.tsx";
 import { SOURCE_URL } from "../lib/source.ts";
@@ -13,6 +13,7 @@ import {
   useCurrentThread,
   useWorkspace,
 } from "../lib/workspace.ts";
+import { Mark } from "../ui/Brand.tsx";
 import { Button, IconButton } from "../ui/Button.tsx";
 import { ConfirmDialog } from "../ui/Dialog.tsx";
 import { Menu, MenuGroup, MenuItem, Popover } from "../ui/Menu.tsx";
@@ -24,7 +25,26 @@ import { ThreadList } from "./ThreadList.tsx";
 
 const NEAR = 80;
 
-export function Chat({ actions, focused }: { actions?: ReactNode; focused?: boolean }) {
+const dayFormat = new Intl.DateTimeFormat("en", { weekday: "long", day: "numeric", month: "long" });
+const midnight = (time: number) => new Date(time).setHours(0, 0, 0, 0);
+
+/** "Today", "Yesterday", then the date. */
+function dayName(time: number | undefined) {
+  if (time === undefined) return "";
+  const days = Math.round((midnight(Date.now()) - midnight(time)) / 86_400_000);
+  return days === 0 ? "Today" : days === 1 ? "Yesterday" : dayFormat.format(time);
+}
+
+interface Props {
+  /** The left side of the header. Who you talk to, when left out. */
+  start?: ReactNode;
+  actions?: ReactNode;
+  /** Shown after the newest message. */
+  end?: ReactNode;
+  focused?: boolean;
+}
+
+export function Chat({ start, actions, end, focused }: Props) {
   const { workspace, snapshot } = useWorkspace();
   const thread = useCurrentThread();
   const nextAgent = useStore(workspace.nextAgent);
@@ -55,9 +75,14 @@ export function Chat({ actions, focused }: { actions?: ReactNode; focused?: bool
 
   return (
     <section aria-label="Chat" className="flex h-full min-h-0 flex-col">
-      <header className="flex items-center gap-1 px-3 pb-1">
-        {agent && <AgentMenu current={agent} />}
-        <div className="ml-auto flex">
+      <header className="flex h-11 shrink-0 items-center gap-1 px-2.5 phone:h-13">
+        {start ?? (
+          <span className="flex min-w-0 items-center gap-2 px-1.5 font-semibold">
+            <Mark />
+            <span className="truncate">{agent?.name ?? "Assistant"}</span>
+          </span>
+        )}
+        <div className="ml-auto flex shrink-0">
           <ThreadsButton />
           <IconButton label="New chat" icon={SquarePen} onClick={() => workspace.show(null)} />
           {actions}
@@ -66,7 +91,7 @@ export function Chat({ actions, focused }: { actions?: ReactNode; focused?: bool
 
       <Scroller threadId={thread?.id} follow={messages} sending={sending}>
         {error && (
-          <div className="grid justify-items-start gap-3 rounded-m bg-danger-soft p-3 text-sm text-danger">
+          <div className="grid justify-items-start gap-2.5 rounded-bubble bg-danger-soft p-3 text-sm text-danger">
             {error}
             {thread && (
               <Button size="s" onClick={() => workspace.loadMessages(thread.id)}>
@@ -76,21 +101,29 @@ export function Chat({ actions, focused }: { actions?: ReactNode; focused?: bool
           </div>
         )}
         {loaded && !error && !messages.length && !sending && <Welcome agent={agent} />}
-        {messages.map((message) => (
-          <MessageView
-            key={message.id}
-            message={message}
-            onRetry={
-              message === last && !running && answers
-                ? () => submit({ text: "Try again", uploads: [] })
-                : undefined
-            }
-          />
-        ))}
+        {messages.map((message, index) => {
+          const day = dayName(message.createdAt);
+          return (
+            <Fragment key={message.id}>
+              {day !== dayName(messages[index - 1]?.createdAt) && (
+                <p className="pt-2 text-center text-xs text-muted first:pt-0">{day}</p>
+              )}
+              <MessageView
+                message={message}
+                onRetry={
+                  message === last && !running && answers
+                    ? () => submit({ text: "Try again", uploads: [] })
+                    : undefined
+                }
+              />
+            </Fragment>
+          );
+        })}
         {sending && <UserBubble text={sending.text} files={sending.files} />}
+        {!sending && last?.role === "assistant" && last.status === "done" && end}
       </Scroller>
 
-      <div className="px-3 pt-2 pb-3">
+      <div className="px-2.5 pt-1.5 pb-2.5">
         {answers ? (
           <>
             {!snapshot.ai.ready && <NotReady reason={snapshot.ai.reason} />}
@@ -108,6 +141,9 @@ export function Chat({ actions, focused }: { actions?: ReactNode; focused?: bool
                 disabled={!snapshot.ai.ready}
                 label={`Message ${agent?.name ?? "the assistant"}`}
                 placeholder={waiting ? "Answer above, or say what to do instead" : "Ask for anything"}
+                start={
+                  agent && (snapshot.agents.length > 1 || canBuild(snapshot)) && <AgentMenu current={agent} />
+                }
               />
             )}
           </>
@@ -125,7 +161,7 @@ function Welcome({ agent }: { agent?: Agent }) {
   const builds = agent?.canBuild && snapshot.draft;
   return (
     <div className="m-auto max-w-72 text-center">
-      <h2 className="text-lg font-semibold">{builds ? "What should change?" : "What do you need?"}</h2>
+      <h2 className="font-display text-xl">{builds ? "What should change?" : "What do you need?"}</h2>
       <p className="mt-1 text-muted">
         {builds
           ? "Describe a screen, a report or a field you are missing. You see it before your team does."
@@ -138,7 +174,7 @@ function Welcome({ agent }: { agent?: Agent }) {
 function NotYours() {
   const { workspace } = useWorkspace();
   return (
-    <div className="grid justify-items-start gap-3 rounded-panel bg-surface p-4">
+    <div className="grid justify-items-start gap-3 rounded-bubble bg-card p-3.5">
       <p>Someone else started this chat, so you can only read it. Start your own chat to continue.</p>
       <Button kind="primary" size="s" onClick={() => workspace.show(null)}>
         Start a chat
@@ -151,13 +187,13 @@ function NotReady({ reason }: { reason: string }) {
   const { workspace, snapshot } = useWorkspace();
   if (snapshot.me.role === "guest") {
     return (
-      <div className="grid gap-3 rounded-panel bg-surface p-4">
+      <div className="grid gap-3 rounded-bubble bg-card p-3.5">
         <p>{reason}</p>
         <a
           href={SOURCE_URL}
           target="_blank"
           rel="noreferrer"
-          className="justify-self-start font-medium underline underline-offset-2"
+          className="justify-self-start font-semibold underline underline-offset-2"
         >
           Get your own copy
         </a>
@@ -165,12 +201,12 @@ function NotReady({ reason }: { reason: string }) {
     );
   }
   return (
-    <div className="mb-2 grid gap-2 rounded-m bg-warn-soft p-3 text-sm text-warn">
+    <div className="mb-2 grid gap-1.5 rounded-bubble bg-warn-soft p-3 text-sm text-warn">
       <p>{reason}</p>
       {canBuild(snapshot) && (
         <Link
           href={`/w/${workspace.id}/settings/model`}
-          className="justify-self-start font-medium underline underline-offset-2"
+          className="justify-self-start font-semibold underline underline-offset-2"
         >
           Choose an AI model
         </Link>
@@ -188,11 +224,11 @@ function AgentMenu({ current }: { current: Agent }) {
         <button
           type="button"
           {...props}
-          className="hover-tone flex h-9 min-w-0 items-center gap-2 rounded-m px-2 font-semibold phone:h-11"
+          className="hover-tone flex h-7 min-w-0 items-center gap-1.5 rounded-full px-2 text-sm text-muted hover:text-ink phone:h-11"
         >
-          <NamedIcon name={current.icon} size={18} />
+          <NamedIcon name={current.icon} size={14} />
           <span className="truncate">{current.name}</span>
-          <ChevronDown size={16} className="shrink-0 text-muted" aria-hidden />
+          <ChevronDown size={12} className="shrink-0" aria-hidden />
         </button>
       )}
     >
@@ -234,7 +270,7 @@ function ThreadsButton() {
       <Popover
         label="Chats"
         align="end"
-        className="w-96"
+        className="w-80"
         trigger={(props) => (
           <div className="relative">
             <IconButton
@@ -243,7 +279,7 @@ function ThreadsButton() {
               {...props}
             />
             {waiting && (
-              <span className="pointer-events-none absolute top-1.5 right-1.5 size-2 rounded-full bg-warn" />
+              <span className="pointer-events-none absolute top-1 right-1 size-2 rounded-full bg-warn" />
             )}
           </div>
         )}
@@ -310,8 +346,8 @@ function Scroller({
 
   return (
     <div className="relative min-h-0 flex-1">
-      <div ref={box} onScroll={track} className="h-full overflow-y-auto overscroll-contain px-5 py-4">
-        <div ref={content} className="mx-auto flex min-h-full max-w-2xl flex-col gap-5">
+      <div ref={box} onScroll={track} className="h-full overflow-y-auto overscroll-contain px-2.5 py-3">
+        <div ref={content} className="mx-auto flex min-h-full max-w-2xl flex-col gap-2.5">
           {children}
         </div>
       </div>

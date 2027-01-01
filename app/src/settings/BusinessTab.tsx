@@ -12,7 +12,7 @@ import { Select, TextArea, TextField } from "../ui/Field.tsx";
 import { say } from "../ui/Toasts.tsx";
 import { Empty, Row, Rows, Section, useAction } from "./parts.tsx";
 
-const COLORS = ["#0b6e3e", "#0f6fb5", "#3c4bb8", "#7a3fa6", "#b0305c", "#b3401e", "#8a5a00", "#1f2a37"];
+const COLORS = ["#2274c9", "#0c9a90", "#4f9a2c", "#b8860b", "#e8542a", "#c4264f", "#7a4be0", "#4a5568"];
 const LOCALES =
   "en-GB en-US en-AU en-CA de-DE de-AT de-CH fr-FR fr-CA es-ES es-MX it-IT nl-NL pt-PT pt-BR pl-PL cs-CZ sv-SE da-DK nb-NO fi-FI hu-HU ro-RO tr-TR uk-UA el-GR ja-JP ko-KR zh-CN hi-IN ar-AE he-IL".split(
     " ",
@@ -54,7 +54,7 @@ function Details({ app }: { app: AppInfo }) {
 
   return (
     <Section page title="Business">
-      <form onSubmit={save} className="grid gap-5">
+      <form onSubmit={save} className="grid gap-4">
         <TextField
           label="Name"
           required
@@ -81,15 +81,15 @@ function Details({ app }: { app: AppInfo }) {
                 aria-pressed={color === now.color}
                 onClick={() => set({ color })}
                 style={{ background: color }}
-                className="size-8 rounded-full outline-offset-2 aria-pressed:outline-2 aria-pressed:outline-ink phone:size-11"
+                className="size-7 rounded-full outline-offset-2 aria-pressed:outline-2 aria-pressed:outline-ink phone:size-11"
               />
             ))}
-            <label className="flex h-8 items-center gap-2 rounded-m bg-raised pr-3 pl-1 text-sm font-medium has-focus-visible:outline-2 has-focus-visible:outline-ink phone:h-11">
+            <label className="flex h-7 items-center gap-1.5 rounded-m bg-surface pr-3 pl-1 text-sm font-medium has-focus-visible:outline-2 has-focus-visible:outline-ink phone:h-11">
               <input
                 type="color"
                 value={now.color}
                 onChange={(event) => set({ color: event.target.value })}
-                className="size-6 cursor-pointer appearance-none rounded-small border-0 bg-transparent p-0 outline-none"
+                className="size-5 cursor-pointer appearance-none rounded-small border-0 bg-transparent p-0 outline-none"
               />
               Other
             </label>
@@ -174,7 +174,6 @@ function Tables() {
                   <Select
                     label={`Team access to ${table.name}`}
                     hideLabel
-                    className="text-sm"
                     value={table.access}
                     onChange={(event) => change(table.id, { access: event.target.value as Table["access"] })}
                   >
@@ -184,7 +183,6 @@ function Tables() {
                   <Select
                     label={`Visitor access to ${table.name}`}
                     hideLabel
-                    className="text-sm"
                     value={table.public}
                     onChange={(event) => change(table.id, { public: event.target.value as Table["public"] })}
                   >

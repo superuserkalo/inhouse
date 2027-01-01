@@ -1,8 +1,10 @@
 /** Everything a screen can import from "@inhouse/kit". KIT.md describes it for whoever writes screens. */
 import { Board } from "./data/board.tsx";
 import { CalendarView } from "./data/calendar.tsx";
+import { Levels } from "./data/levels.tsx";
 import { LinkInput, RecordDetails, RecordDialog, RecordForm } from "./data/record-form.tsx";
 import { RecordTable } from "./data/record-table.tsx";
+import { WeekPlan } from "./data/week-plan.tsx";
 import { addDays, date, datetime, money, now, number, relative, today } from "./format.ts";
 import {
   addRow,
@@ -46,6 +48,7 @@ import {
   Loading,
   Notice,
   Page,
+  Panel,
   Progress,
   Row,
   Section,
@@ -84,7 +87,9 @@ export const kit = {
   // Whole features
   RecordTable,
   Board,
+  WeekPlan,
   CalendarView,
+  Levels,
   RecordForm,
   RecordDialog,
   RecordDetails,
@@ -95,6 +100,7 @@ export const kit = {
   Grid,
   Stack,
   // Display
+  Panel,
   Stat,
   Badge,
   List,
@@ -139,6 +145,8 @@ export const aliases = {
   Alert: Notice,
   EmptyState: Empty,
   StatCard: Stat,
+  Hero: Panel,
+  Schedule: WeekPlan,
   Calendar: CalendarView,
   Kanban: Board,
   DataTable: RecordTable,

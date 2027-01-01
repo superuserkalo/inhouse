@@ -83,7 +83,7 @@ function Form({ saved, disabled }: { saved: ModelSettings; disabled: boolean }) 
       title="AI model"
       text="Every agent in this business uses this model. Stronger models build better screens and cost more."
     >
-      <form onSubmit={save} className="grid gap-5">
+      <form onSubmit={save} className="grid gap-4">
         <fieldset disabled={disabled} className="grid gap-2">
           <legend className="sr-only">Service</legend>
           {PROVIDERS.map(({ id, name, text }) => (
@@ -91,7 +91,7 @@ function Form({ saved, disabled }: { saved: ModelSettings; disabled: boolean }) 
               key={id}
               className={cx(
                 "flex items-start gap-3 rounded-m p-4 has-focus-visible:outline-2 has-focus-visible:outline-ink",
-                provider === id ? "bg-accent-soft" : "bg-bg",
+                provider === id ? "bg-accent-soft" : "bg-surface",
               )}
             >
               <input
@@ -102,7 +102,7 @@ function Form({ saved, disabled }: { saved: ModelSettings; disabled: boolean }) 
                 className="mt-1 size-4 accent-accent outline-none"
               />
               <span>
-                <span className="block font-medium">{name}</span>
+                <span className="block font-semibold">{name}</span>
                 <span className="block text-sm text-muted">{text}</span>
               </span>
             </label>

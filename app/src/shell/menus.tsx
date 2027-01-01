@@ -33,11 +33,11 @@ export function AccountMenu({ installs, children }: { installs?: string; childre
       <Popover
         label="Account"
         align="end"
-        className="w-64"
+        className="w-60"
         trigger={(props) => <IconButton label="Account" icon={UserRound} {...props} />}
       >
-        <div className="grid gap-3">
-          <div className="px-2.5 pt-1.5">
+        <div className="grid gap-2">
+          <div className="px-2 pt-1">
             <div className="truncate font-medium">{me?.user?.name}</div>
             <div className="truncate text-sm text-muted">
               {me?.user?.guest ? "Trying the demo" : me?.user?.email}
@@ -48,7 +48,7 @@ export function AccountMenu({ installs, children }: { installs?: string; childre
             value={theme}
             options={THEMES}
             onChange={chooseTheme}
-            className="mx-1.5 dark:bg-surface dark:[&_label:has(:checked)]:bg-raised"
+            className="mx-1"
           />
           <div>
             {children}
@@ -80,7 +80,7 @@ export function WorkspaceMenu({ current }: { current?: { id: string; name: strin
         <button
           type="button"
           {...props}
-          className="hover-tone flex h-10 min-w-0 items-center gap-2 rounded-m px-2 phone:h-11"
+          className="hover-tone flex h-8 min-w-0 items-center gap-2 rounded-m px-1.5 phone:h-11"
         >
           {current ? (
             <>
@@ -88,9 +88,9 @@ export function WorkspaceMenu({ current }: { current?: { id: string; name: strin
               <span className="truncate font-semibold">{current.name}</span>
             </>
           ) : (
-            <Wordmark className="text-xl" />
+            <Wordmark className="text-[1.75rem]" />
           )}
-          <ChevronDown size={16} className="shrink-0 text-muted" aria-hidden />
+          <ChevronDown size={13} className="shrink-0 text-muted" aria-hidden />
         </button>
       )}
     >

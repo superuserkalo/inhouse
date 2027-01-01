@@ -1,4 +1,5 @@
 import { type ReactNode, useEffect } from "react";
+import { Ground } from "./Ground.tsx";
 
 /** A whole page that says one thing and offers the next step. */
 export function Message({ title, text, children }: { title: string; text: ReactNode; children?: ReactNode }) {
@@ -6,14 +7,14 @@ export function Message({ title, text, children }: { title: string; text: ReactN
     document.title = `${title} – Inhouse`;
   }, [title]);
   return (
-    <main className="grid min-h-full place-items-center p-6">
-      <div className="grid max-w-md justify-items-start gap-5">
+    <Ground>
+      <div className="grid max-w-xl justify-items-start gap-6">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
-          <p className="mt-2 text-muted">{text}</p>
+          <h1 className="font-display text-4xl">{title}</h1>
+          <p className="mt-4 max-w-md text-lg">{text}</p>
         </div>
         {children}
       </div>
-    </main>
+    </Ground>
   );
 }

@@ -37,8 +37,8 @@ export function InstallDialog({ name, onClose }: { name: string; onClose: () => 
     >
       <p className="text-muted">It gets its own window and icon, like any other app.</p>
       {!prompt && (
-        <div className="mt-4 rounded-m bg-raised p-4">
-          <h3 className="font-medium">{where}</h3>
+        <div className="mt-4 rounded-m bg-surface p-3.5">
+          <h3 className="font-semibold">{where}</h3>
           <ol className="mt-2 grid list-decimal gap-1.5 pl-5">
             {steps.map((step) => (
               <li key={step}>{step}</li>

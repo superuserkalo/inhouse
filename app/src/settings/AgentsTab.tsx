@@ -94,7 +94,7 @@ function AgentDialog({ agent, onClose }: { agent: Input; onClose: () => void }) 
         </>
       }
     >
-      <form id="agent" onSubmit={save} className="grid gap-5">
+      <form id="agent" onSubmit={save} className="grid gap-4">
         <TextField
           label="Name"
           required

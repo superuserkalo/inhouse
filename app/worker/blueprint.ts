@@ -86,7 +86,7 @@ export const blueprintSchema = z.object({
   screens: z.array(screenSchema).max(60),
 });
 
-export const DEFAULT_COLOR = "#0b6e3e";
+export const DEFAULT_COLOR = "#1066ae";
 
 export const emptyBlueprint = (app: Partial<AppInfo> = {}): Blueprint => ({
   app: {

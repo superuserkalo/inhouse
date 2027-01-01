@@ -1,7 +1,7 @@
 import type { Field, Filter, Row, Table } from "@shared/types.ts";
 import { type ReactNode, useMemo, useState } from "react";
 import { addDays, dayOf, date as formatDate, timeOf, today } from "../format.ts";
-import { ScreenError, session } from "../runtime.ts";
+import { ScreenError } from "../runtime.ts";
 import { can, resolveField, resolveTable, toFilters, visibleFields, type Where } from "../schema.ts";
 import { useList, useReport } from "../store.ts";
 import { toneOf } from "../theme.ts";
@@ -9,6 +9,7 @@ import { type Common, cx, dom, useNarrow } from "../ui/base.tsx";
 import { Badge, Button, Problem } from "../ui/layout.tsx";
 import { useCellText } from "./cells.tsx";
 import { RecordDialog } from "./record-form.tsx";
+import { weekStart } from "./week.ts";
 
 interface CalendarProps extends Common {
   table: string;
@@ -67,21 +68,6 @@ export function CalendarView(props: CalendarProps) {
   );
 }
 
-const weekday = (day: string) => new Date(`${day}T00:00:00Z`).getUTCDay();
-
-/** 0 for Sunday, as the locale has it. */
-function firstWeekday(): number {
-  try {
-    const locale = new Intl.Locale(session().app.locale || "en") as Intl.Locale & {
-      getWeekInfo?: () => { firstDay: number };
-      weekInfo?: { firstDay: number };
-    };
-    return ((locale.getWeekInfo?.() ?? locale.weekInfo)?.firstDay ?? 1) % 7;
-  } catch {
-    return 1;
-  }
-}
-
 function ReadyCalendar({
   table,
   when,
@@ -102,7 +88,6 @@ function ReadyCalendar({
   const [dialog, setDialog] = useState<{ id?: string; day?: string } | null>(null);
   const narrow = useNarrow();
 
-  const weekStart = (d: string) => addDays(d, -((weekday(d) - firstWeekday() + 7) % 7));
   const monthStart = `${day.slice(0, 7)}-01`;
   const first = weekStart(view === "month" ? monthStart : day);
   const nextMonth = `${addDays(monthStart, 32).slice(0, 7)}-01`;
@@ -156,13 +141,13 @@ function ReadyCalendar({
           onClick={() => open(row)}
           title={[time, nameOf(row), status].filter(Boolean).join(", ")}
           className={cx(
-            "tone-fill block w-full rounded-sm px-2 py-1 text-left text-[0.8125rem] leading-snug",
-            view === "month" ? "truncate" : "break-words py-1.5",
-            status ? `tone-${toneOf(status)}` : "tone-neutral",
+            "is-solid block w-full rounded-sm px-2 text-left text-sm leading-snug",
+            view === "month" ? "truncate py-1" : "break-words py-2",
+            `tone-${status ? toneOf(status) : "a"}`,
           )}
         >
-          {time && <span className={view === "month" ? "mr-1.5" : "block"}>{time}</span>}
-          <span className="font-medium">{nameOf(row)}</span>
+          {time && <span className={cx("tabular-nums", view === "month" ? "mr-1" : "block")}>{time}</span>}
+          <span className="font-semibold">{nameOf(row)}</span>
         </button>
       );
     return (
@@ -173,10 +158,8 @@ function ReadyCalendar({
         onClick={() => open(row)}
         className="flex min-h-11 w-full items-center gap-3 rounded-sm px-2 py-2 text-left transition-colors hover:bg-hover"
       >
-        {when.type === "datetime" && (
-          <span className="w-12 shrink-0 text-sm text-muted tabular-nums">{time}</span>
-        )}
-        <span className="min-w-0 flex-1 truncate font-medium">{nameOf(row)}</span>
+        {when.type === "datetime" && <span className="w-11 shrink-0 text-muted tabular-nums">{time}</span>}
+        <span className="min-w-0 flex-1 truncate font-semibold">{nameOf(row)}</span>
         {status && <Badge>{status}</Badge>}
       </button>
     );
@@ -186,7 +169,7 @@ function ReadyCalendar({
     <span
       className={cx(
         "inline-flex size-7 items-center justify-center rounded-full text-sm tabular-nums",
-        d === now ? "bg-accent font-semibold text-accent-ink" : outside ? "text-muted" : "font-medium",
+        d === now ? "bg-accent font-semibold text-accent-ink" : outside ? "text-muted" : "font-semibold",
       )}
     >
       {Number(d.slice(8))}
@@ -228,7 +211,7 @@ function ReadyCalendar({
                 onClick={() => setDay(d)}
                 className={cx(
                   "flex h-12 flex-col items-center justify-center gap-0.5 rounded-sm",
-                  d === day && "bg-raised",
+                  d === day && "bg-accent-soft",
                 )}
               >
                 {dayNumber(d, d.slice(0, 7) !== day.slice(0, 7))}
@@ -238,7 +221,7 @@ function ReadyCalendar({
                       key={row.id}
                       className={cx(
                         "size-1.5 rounded-full bg-[var(--tone)]",
-                        tint ? `tone-${toneOf(text(tint, row) || "none")}` : "tone-blue",
+                        tint ? `tone-${toneOf(text(tint, row) || "none")}` : "tone-a",
                       )}
                     />
                   ))}
@@ -273,9 +256,9 @@ function ReadyCalendar({
               data-day={d}
               onClick={(event) => mayAdd && event.target === event.currentTarget && startAdd(d)}
               className={cx(
-                "flex min-w-0 flex-col gap-1 rounded-sm p-1.5",
-                view === "week" ? "min-h-80" : "min-h-28",
-                outside ? "bg-transparent" : "bg-[var(--well)]",
+                "flex min-w-0 flex-col gap-1 rounded-sm p-1",
+                view === "week" ? "min-h-64" : "min-h-24",
+                outside ? "bg-transparent" : "bg-surface",
                 mayAdd && "cursor-pointer",
               )}
             >
@@ -299,7 +282,7 @@ function ReadyCalendar({
                     setDay(d);
                     setView("week");
                   }}
-                  className="rounded-sm px-2 py-0.5 text-left text-[0.8125rem] text-muted hover:text-ink"
+                  className="rounded-sm px-2 py-0.5 text-left text-sm text-muted hover:text-ink"
                 >
                   {found.length - room} more
                 </button>
@@ -311,11 +294,8 @@ function ReadyCalendar({
     );
 
   return (
-    <section
-      {...dom(rest)}
-      className={cx("flex min-w-0 flex-col gap-5 rounded-md bg-surface p-4 sm:p-6", className)}
-    >
-      <header className="flex flex-wrap items-center gap-x-2 gap-y-3">
+    <section {...dom(rest)} className={cx("flex min-w-0 flex-col gap-3", className)}>
+      <header className="flex flex-wrap items-center gap-x-2 gap-y-2">
         <h2 aria-live="polite" className="mr-auto min-w-40">
           {heading}
         </h2>
@@ -326,7 +306,7 @@ function ReadyCalendar({
           </Button>
           <Button variant="ghost" icon="chevron-right" label={`Next ${view}`} onClick={() => go(1)} />
         </div>
-        <fieldset aria-label="View" className="flex gap-1 rounded-sm bg-raised p-1 max-sm:ml-auto">
+        <fieldset aria-label="View" className="flex gap-0.5 rounded-sm bg-surface p-0.5 max-sm:ml-auto">
           {(["month", "week"] as const).map((v) => (
             <button
               key={v}
@@ -334,8 +314,8 @@ function ReadyCalendar({
               aria-pressed={view === v}
               onClick={() => setView(v)}
               className={cx(
-                "hit min-h-8 rounded-sm px-3 text-sm font-medium",
-                view === v ? "bg-[var(--pop)]" : "text-muted hover:text-ink",
+                "hit min-h-8 rounded-[6px] px-2.5 text-sm font-medium",
+                view === v ? "bg-accent-soft" : "text-muted hover:text-ink",
               )}
             >
               {v === "month" ? "Month" : "Week"}
@@ -369,7 +349,7 @@ function ReadyCalendar({
 
 function Weekdays({ days, short }: { days: string[]; short?: boolean }) {
   return days.slice(0, 7).map((d) => (
-    <div key={d} aria-hidden="true" className={cx("pb-1 text-sm text-muted", short ? "text-center" : "px-2")}>
+    <div key={d} aria-hidden="true" className={cx("text-sm text-muted", short ? "text-center" : "px-2")}>
       {formatDate(d, { weekday: short ? "narrow" : "short" })}
     </div>
   ));
@@ -391,10 +371,10 @@ function DayList({
   return (
     <section aria-label={title}>
       <header className="flex min-h-11 items-center justify-between gap-2 pl-2">
-        <h3 className={cx("text-[0.9375rem]", isToday && "text-accent-text")}>{title}</h3>
+        <h3 className={cx(isToday && "text-accent-text")}>{title}</h3>
         {onAdd && <Button variant="ghost" icon="plus" label={addLabel} onClick={onAdd} />}
       </header>
-      {children.length ? children : <p className="px-2 text-sm text-muted">Nothing planned</p>}
+      {children.length ? children : <p className="px-2 text-muted">Nothing planned</p>}
     </section>
   );
 }

@@ -23,25 +23,36 @@ export function ApprovalCard({ approval }: { approval: Approval }) {
   return (
     <section
       aria-label={`Needs your approval: ${approval.title}`}
-      className="grid gap-4 rounded-m bg-surface p-4"
+      className="arrive grid gap-2.5 rounded-bubble bg-card p-3"
     >
       <div>
-        <p className="text-sm text-muted">Needs your approval</p>
         <h3 className="font-semibold">{approval.title}</h3>
+        <p className="text-sm text-muted">Needs your approval</p>
       </div>
       <Preview approval={approval} />
-      <div className="grid gap-2">
-        <Button kind="primary" busy={busy === "once"} disabled={busy !== null} onClick={() => decide("once")}>
+      <div className="flex flex-wrap gap-1.5">
+        <Button
+          size="s"
+          kind="primary"
+          busy={busy === "once"}
+          disabled={busy !== null}
+          onClick={() => decide("once")}
+        >
           Allow once
         </Button>
-        <div className="grid grid-cols-2 gap-2">
-          <Button busy={busy === "always"} disabled={busy !== null} onClick={() => decide("always")}>
-            Always allow
-          </Button>
-          <Button busy={busy === "decline"} disabled={busy !== null} onClick={() => decide("decline")}>
-            Decline
-          </Button>
-        </div>
+        <Button size="s" busy={busy === "always"} disabled={busy !== null} onClick={() => decide("always")}>
+          Always allow
+        </Button>
+        <Button
+          size="s"
+          kind="quiet"
+          busy={busy === "decline"}
+          disabled={busy !== null}
+          onClick={() => decide("decline")}
+          className="ml-auto"
+        >
+          Decline
+        </Button>
       </div>
     </section>
   );
@@ -50,10 +61,10 @@ export function ApprovalCard({ approval }: { approval: Approval }) {
 function Preview({ approval }: { approval: Approval }) {
   if (!approval.preview.length) return null;
   return (
-    <dl className="grid max-h-72 gap-2.5 overflow-y-auto rounded-m bg-raised p-3 text-sm">
+    <dl className="grid max-h-60 gap-1.5 overflow-y-auto rounded-m bg-surface p-2.5 text-sm dark:bg-raised">
       {approval.preview.map(({ label, value }, index) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: labels may repeat and the list never changes
-        <div key={index}>
+        <div key={index} className="grid grid-cols-[6.5rem_1fr] gap-2">
           <dt className="text-muted">{label}</dt>
           <dd className="whitespace-pre-wrap [overflow-wrap:anywhere]">{value}</dd>
         </div>
@@ -72,9 +83,9 @@ export function Decided({ approval }: { approval: Approval }) {
   if (approval.status === "waiting") return null;
   const { icon: Icon, word } = DECIDED[approval.status];
   return (
-    <details className="text-sm text-muted">
-      <summary className="flex min-h-8 list-none items-start gap-2 rounded-small py-1 hover:text-ink phone:min-h-11 phone:items-center [&::-webkit-details-marker]:hidden">
-        <Icon size={15} className="mt-[3px] shrink-0 phone:mt-0" aria-hidden />
+    <details className="px-3 text-sm text-muted">
+      <summary className="flex min-h-6 list-none items-start gap-1.5 rounded-small py-0.5 hover:text-ink phone:min-h-11 phone:items-center [&::-webkit-details-marker]:hidden">
+        <Icon size={13} className="mt-[2px] shrink-0 phone:mt-0" aria-hidden />
         <span>
           {word}
           {approval.decidedBy && ` by ${approval.decidedBy}`}: {approval.title}

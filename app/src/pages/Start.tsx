@@ -7,7 +7,7 @@ import { navigate } from "../lib/router.tsx";
 import { useStore } from "../lib/store.ts";
 import { type Draft, NO_DRAFT } from "../lib/workspace.ts";
 import { AccountMenu, WorkspaceMenu } from "../shell/menus.tsx";
-import { Wordmark } from "../ui/Brand.tsx";
+import { Ground } from "./Ground.tsx";
 
 const EXAMPLES = [
   {
@@ -55,22 +55,16 @@ export function Start() {
   }
 
   return (
-    <div className="grid min-h-full grid-rows-[auto_1fr]">
-      <header className="flex items-center justify-between px-4 py-4">
-        {hasOthers ? <WorkspaceMenu /> : <Wordmark className="px-2 text-2xl" />}
-        <AccountMenu />
-      </header>
-      <main className="mx-auto grid w-full max-w-3xl content-center gap-8 px-6 pt-4 pb-32 phone:content-start phone:px-4 phone:pb-10">
+    <Ground start={hasOthers ? <WorkspaceMenu /> : undefined} end={<AccountMenu />}>
+      <div className="mx-auto grid max-w-3xl gap-6">
         <div>
-          <h1 className="text-4xl font-semibold tracking-tight phone:text-3xl">
-            Tell us about your business
-          </h1>
-          <p className="mt-3 max-w-prose text-lg text-muted">
+          <h1 className="font-display text-4xl">Tell us about your business</h1>
+          <p className="mt-4 max-w-xl text-lg">
             Describe how you work, paste your website, or add the spreadsheet you run on. You get an app made
             for it.
           </p>
         </div>
-        <div className="grid gap-3">
+        <div className="brand grid gap-3">
           <Composer
             tall
             inputRef={input}
@@ -88,9 +82,9 @@ export function Start() {
             </p>
           )}
         </div>
-        <section>
-          <h2 className="text-muted">Or start from an example</h2>
-          <ul className="mt-3 flex flex-wrap gap-2">
+        <section className="flex flex-wrap items-center gap-x-1.5 gap-y-2">
+          <h2 className="mr-2 phone:w-full">Or start from an example</h2>
+          <ul className="contents">
             {EXAMPLES.map(({ name, text }) => (
               <li key={name}>
                 <button
@@ -100,7 +94,7 @@ export function Start() {
                     setDraft((now) => ({ ...now, text }));
                     input.current?.focus();
                   }}
-                  className="h-10 rounded-m bg-raised px-4 font-medium hover:brightness-95 aria-pressed:bg-ink aria-pressed:text-bg phone:h-11 dark:hover:brightness-125"
+                  className="h-8 rounded-m bg-raised px-3 font-semibold hover:bg-accent-soft aria-pressed:bg-accent aria-pressed:text-accent-ink phone:h-11"
                 >
                   {name}
                 </button>
@@ -108,7 +102,7 @@ export function Start() {
             ))}
           </ul>
         </section>
-      </main>
-    </div>
+      </div>
+    </Ground>
   );
 }

@@ -18,13 +18,13 @@ export function Section({
   page?: boolean;
 }) {
   return (
-    <section className={cx("grid", page ? "gap-6" : "gap-4")}>
+    <section className={cx("grid", page ? "gap-5" : "gap-3")}>
       <div className="flex items-start justify-between gap-4 phone:flex-col">
         <div>
           {page ? (
-            <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+            <h1 className="font-display text-2xl text-accent-text">{title}</h1>
           ) : (
-            <h2 className="text-lg font-semibold">{title}</h2>
+            <h2 className="font-display text-[1.0625rem]">{title}</h2>
           )}
           {text && <p className={cx("max-w-prose text-muted", page ? "mt-1.5" : "mt-0.5")}>{text}</p>}
         </div>
@@ -36,7 +36,7 @@ export function Section({
 }
 
 export function Rows({ children }: { children: ReactNode }) {
-  return <ul className="grid gap-2">{children}</ul>;
+  return <ul className="grid gap-1">{children}</ul>;
 }
 
 export function Row({
@@ -53,10 +53,15 @@ export function Row({
   className?: string;
 }) {
   return (
-    <li className={cx("flex items-center gap-3 rounded-m bg-bg py-3 pr-3 pl-4 phone:flex-wrap", className)}>
+    <li
+      className={cx(
+        "flex items-center gap-3 rounded-[10px] bg-surface py-2 pr-2 pl-3.5 phone:flex-wrap [&_select]:bg-card dark:[&_select]:bg-raised",
+        className,
+      )}
+    >
       {start}
       <div className="min-w-0 flex-1 phone:basis-2/3">
-        <div className="font-medium [overflow-wrap:anywhere]">{title}</div>
+        <div className="font-semibold [overflow-wrap:anywhere]">{title}</div>
         {text && <div className="text-sm text-muted [overflow-wrap:anywhere]">{text}</div>}
       </div>
       {children && <div className="flex shrink-0 items-center gap-1 phone:flex-wrap">{children}</div>}
@@ -65,11 +70,11 @@ export function Row({
 }
 
 export const Empty = ({ children }: { children: ReactNode }) => (
-  <p className="rounded-m bg-bg px-4 py-6 text-center text-muted">{children}</p>
+  <p className="rounded-[10px] bg-surface px-4 py-6 text-center text-muted">{children}</p>
 );
 
 export const DemoNote = () => (
-  <p className="rounded-m bg-warn-soft px-4 py-3 text-warn">
+  <p className="rounded-[10px] bg-warn-soft px-3.5 py-2.5 text-warn">
     This is switched off in the demo. In your own copy you can use everything on this page.
   </p>
 );

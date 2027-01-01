@@ -5,6 +5,18 @@ import { cx } from "../ui/cx.ts";
 
 const SHOW_AFTER = 1200;
 
+/**
+ * Opens the phone or mail app for a screen. Only plain addresses, without the text or extra recipients a screen
+ * could add after a "?", and only right after someone clicked.
+ */
+export function openAddress(href: string) {
+  const address = href.split("?")[0]?.trim() ?? "";
+  const plain =
+    /^tel:[\d\s+()-]{2,32}$/i.test(address) ||
+    /^mailto:[^\s@,;:/%]+@[^\s@,;:/%]+\.[^\s@,;:/%]+$/i.test(address);
+  if (plain && navigator.userActivation?.isActive) window.location.href = address;
+}
+
 interface Props {
   init: Omit<FrameInit, "type">;
   title: string;
