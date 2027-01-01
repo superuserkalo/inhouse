@@ -33,6 +33,7 @@ import {
   readBlueprint,
   tableFromUpload,
   toCsv,
+  withRemoved,
 } from "./blueprint.ts";
 import { decrypt, encrypt, shortId } from "./crypto.ts";
 import type { Data } from "./data.ts";
@@ -372,13 +373,10 @@ export class Workspace extends Agent<Env> {
     "versions.restore": async ({ id }) => {
       const version = this.store.versionBlueprint(id);
       if (!version) throw new Problem("This version no longer exists.", 404);
-      await this.changeDraft(() => {
-        const since = this.store.live
-          .get()
-          .tables.filter((t) => !version.tables.some((v) => v.id === t.id))
-          .map((t) => ({ ...t, hidden: true }));
-        return { ...version, tables: [...version.tables, ...since] };
-      });
+      await this.changeDraft(() => ({
+        ...version,
+        tables: withRemoved(version.tables, this.store.live.get().tables),
+      }));
       return null;
     },
     "agents.save": (agent) => this.saveAgent(agent),

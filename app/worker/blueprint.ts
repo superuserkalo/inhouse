@@ -138,6 +138,20 @@ export function mergeTables(current: Table[], incoming: Table[]): Table[] {
   return tables;
 }
 
+/** An old version's tables, plus everything that was added since, hidden. */
+export function withRemoved(old: Table[], current: Table[]): Table[] {
+  const restored = old.map((table) => {
+    const now = current.find((t) => t.id === table.id);
+    const since = now?.fields.filter((f) => !table.fields.some((o) => o.id === f.id)) ?? [];
+    return {
+      ...table,
+      fields: [...table.fields, ...since.map((f) => ({ ...f, hidden: true, required: false }))],
+    };
+  });
+  const added = current.filter((t) => !old.some((o) => o.id === t.id));
+  return [...restored, ...added.map((t) => ({ ...t, hidden: true }))];
+}
+
 function checkLinks(tables: Table[]): void {
   const ids = new Set(tables.map((t) => t.id));
   for (const table of tables) {

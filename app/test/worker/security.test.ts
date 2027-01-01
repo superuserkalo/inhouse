@@ -101,6 +101,21 @@ describe("the demo", () => {
 });
 
 describe("removed tables and fields", () => {
+  it("stay closed after an older version without them is restored", async () => {
+    const b = await business();
+    await withJobs(b);
+    const wage = { ...JOBS, fields: [{ id: "wage", name: "Wage", type: "money" }] };
+    await play(b.owner, b.live, b.id, [{ tool: "save_tables", args: { tables: [wage] } }, { text: "ok" }]);
+    await b.owner.call(b.id, "draft.apply", {});
+    await b.owner.data(b.id, "live", { op: "add", table: "jobs", values: { title: "A", wage: 77 } });
+    await b.owner.call(b.id, "versions.restore", { id: b.live.snapshot?.versions.at(-1)?.id as string });
+    await b.owner.call(b.id, "draft.apply", {});
+    const member = await join(b.owner, b.id, "member", "sue@example.com");
+    const { rows } = await member.data(b.id, "live", { op: "sql", sql: "SELECT * FROM jobs" });
+    expect(rows[0]).toMatchObject({ title: "A" });
+    expect(rows[0]).not.toHaveProperty("wage");
+  });
+
   it("are closed to members by name, by * and in reports", async () => {
     const b = await business();
     await withJobs(b);

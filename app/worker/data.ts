@@ -10,7 +10,7 @@ import type {
   Table,
   Value,
 } from "../shared/types.ts";
-import { canSeeTable, checkData, visibleTable } from "./access.ts";
+import { canBuild, canSeeTable, checkData, visibleTable } from "./access.ts";
 import type { Action } from "./actions.ts";
 import { shortId } from "./crypto.ts";
 import { attempt, message, type Outcome, Problem } from "./errors.ts";
@@ -311,20 +311,25 @@ export class Data extends DurableObject<Env> {
   }
 
   /**
-   * Takes away everything this person may not see, for the rest of the transaction. Closed tables get a random name
-   * that a query cannot know. Tables with removed fields are replaced by a view without them.
+   * Takes away everything this person may not see, for the rest of the transaction. Every table gets a random name that
+   * a query cannot know. Open tables come back as a view with exactly the fields this person may see. What exists is
+   * read from the database itself, so a table or field the app no longer knows about stays closed too.
    */
   private hideFrom(actor: Actor): void {
-    for (const table of this.tables) {
-      const open = canSeeTable(actor, table);
-      const visible = visibleTable(actor, table).fields;
-      if (open && visible.length === table.fields.length) continue;
+    if (canBuild(actor)) return;
+    const existing = this.sql
+      .exec<{ name: string }>(
+        "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT GLOB '_cf_*' AND name NOT GLOB 'sqlite_*'",
+      )
+      .toArray();
+    for (const { name } of existing) {
       const secret = quote(`hidden_${shortId(20)}`);
-      this.sql.exec(`ALTER TABLE ${quote(table.id)} RENAME TO ${secret}`);
-      if (open) {
-        const columns = ["id", "created_at", "updated_at", ...visible.map((f) => f.id)].map(quote).join(", ");
-        this.sql.exec(`CREATE VIEW ${quote(table.id)} AS SELECT ${columns} FROM ${secret}`);
-      }
+      this.sql.exec(`ALTER TABLE ${quote(name)} RENAME TO ${secret}`);
+      const table = this.tables.find((t) => t.id === name);
+      if (!table || !canSeeTable(actor, table)) continue;
+      const visible = visibleTable(actor, table).fields.map((f) => f.id);
+      const columns = ["id", "created_at", "updated_at", ...visible].map(quote).join(", ");
+      this.sql.exec(`CREATE VIEW ${quote(name)} AS SELECT ${columns} FROM ${secret}`);
     }
   }
 }
