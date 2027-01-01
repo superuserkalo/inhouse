@@ -23,6 +23,7 @@
   "vars": {
     // "invite": the first account owns the installation, everyone else needs an invite link.
     // "open": anyone can sign up.
+    // "closed": nobody can, for a public installation that only shows the demo.
     "SIGNUPS": "invite",
     // "on" adds a "Try the demo" button that gives each visitor a throwaway workspace.
     "DEMO": "off",

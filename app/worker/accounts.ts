@@ -31,7 +31,12 @@ export class Accounts extends DurableObject<Env> {
     return {
       user,
       workspaces: user ? this.workspacesOf(user.id) : [],
-      signups: this.hasUsers() ? (this.env.SIGNUPS === "open" ? "open" : "invite") : "first",
+      signups:
+        this.env.SIGNUPS === "closed" || (this.hasUsers() && this.env.SIGNUPS !== "open")
+          ? "invite"
+          : this.hasUsers()
+            ? "open"
+            : "first",
       demo: this.env.DEMO === "on",
     };
   }
@@ -41,6 +46,8 @@ export class Accounts extends DurableObject<Env> {
       const email = input.email.trim().toLowerCase();
       if (!/^\S+@\S+\.\S+$/.test(email)) throw new Problem("Enter a valid email address.");
       if (!input.name.trim()) throw new Problem("Enter your name.");
+      if (this.env.SIGNUPS === "closed")
+        throw new Problem("This installation does not accept accounts.", 403);
       checkStrength(input.password);
       this.limit(`signup:${input.ip}`, 10, DAY / 24);
       const invite = input.invite ? await this.link(input.invite, "invite") : null;

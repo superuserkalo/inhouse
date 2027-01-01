@@ -45,7 +45,7 @@ Change these in `app/wrangler.jsonc` under `vars`, then run `npm run deploy` aga
 
 | Setting | Default | What it does |
 | --- | --- | --- |
-| `SIGNUPS` | `invite` | `open` lets anyone create an account and a business on your installation |
+| `SIGNUPS` | `invite` | `open` lets anyone create an account and a business on your installation. `closed` lets nobody, for an installation that only shows the demo. |
 | `PUBLIC_PAGES` | `on` | `off` stops screens from being shared with people outside the team |
 | `AI_MODEL` | `@cf/zai-org/glm-5.3` | The [Workers AI model](https://developers.cloudflare.com/workers-ai/models/) used until a business chooses its own. It has to support function calling. |
 | `AI_DAILY_LIMIT` | empty | How many assistant replies one business can start per day on the built-in model |
