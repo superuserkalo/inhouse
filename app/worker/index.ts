@@ -193,7 +193,7 @@ app.get("/frame/", (c) => {
     ].join("; "),
   );
   return c.html(
-    '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Screen</title><link rel="stylesheet" href="/frame/kit.css"></head><body><div id="root"></div><script src="/frame/kit.js"></script></body></html>',
+    '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Screen</title><link rel="stylesheet" href="/frame/kit.css"></head><body><div id="root"></div><script src="/frame/kit.js" crossorigin></script></body></html>',
   );
 });
 

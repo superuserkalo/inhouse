@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>Screen kit examples</title>
+    <link rel="stylesheet" href="../../shared/theme.css" />
+    <style>
+      body {
+        margin: 0;
+        height: 100vh;
+        display: grid;
+        grid-template-rows: auto 1fr;
+        background: var(--raised);
+        color: var(--ink);
+        font: 15px/1.5 system-ui;
+      }
+      nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        padding: 12px;
+      }
+      nav :is(button, label) {
+        min-height: 36px;
+        padding: 0 12px;
+        border: 0;
+        border-radius: 6px;
+        background: none;
+        color: inherit;
+        font: inherit;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      nav button[aria-current="true"] {
+        background: var(--surface);
+      }
+      iframe {
+        border: 0;
+        width: 100%;
+        height: 100%;
+        margin: 0 auto;
+        background: var(--bg);
+      }
+      body.bare {
+        grid-template-rows: 1fr;
+      }
+      body.bare nav {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <nav></nav>
+    <iframe title="Screen" sandbox="allow-scripts allow-forms allow-downloads"></iframe>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
