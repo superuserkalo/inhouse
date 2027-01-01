@@ -1,7 +1,7 @@
 ---
 title: Architecture
 description: How Inhouse is put together, and why.
-order: 8
+order: 9
 ---
 
 # Architecture
